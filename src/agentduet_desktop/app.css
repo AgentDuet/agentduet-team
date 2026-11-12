@@ -1,0 +1,287 @@
+/* AgentDuet Desktop — the house style.
+ *
+ * ONE file, served at /app.css and linked by every page, so a change lands everywhere at once.
+ * It used to be pasted into each page and they drifted within a day.
+ *
+ * The values come from the August UX design — its Tailwind config and the classes
+ * it uses — written out as plain CSS. Tailwind arrives from a CDN there; this app has to open on
+ * a machine with no network, so nothing here may be fetched.
+ *
+ * Page-specific layout stays in the page. What lives here is what more than one page needs: the
+ * window chrome, the tokens, and the controls.
+ */
+
+:root{
+  --bg:#18181b; --sidebar:#121215; --card:#242429; --line:#33333b; --accent:#2563eb;
+  --page:#020617; --slate900:#0f172a; --slate800:#1e293b; --slate700:#334155;
+  /* ONE HEIGHT FOR EVERY INTERACTIVE ROW AND CONTROL. Four different values were on
+     screen at once — a text input at 37px, a select at 39 because the native control
+     carries its own intrinsic height that the shared padding rule does not override, a
+     card row at 42 and a list row at 43 — which reads as careless rather than as a
+     list. Everything that is a row or a field is now this. */
+  --ctl:2.5rem;
+  --ink:#f1f5f9; --ink2:#e2e8f0; --muted:#94a3b8; --faint:#64748b;
+  --blue300:#93c5fd; --blue400:#60a5fa; --emerald:#34d399;
+  --sans:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+/* `hidden` is a UA-stylesheet rule, so ANY author `display:` beats it — a `.grp`
+   set to flex stays on screen with the attribute right there in the markup. Costly
+   because it reads as correct in the source and is only visible in a browser. */
+[hidden]{display:none !important;}
+::-webkit-scrollbar{width:6px;height:6px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:9999px;}
+::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.3);}
+/* THE ICON FONT IS OURS NOW, SERVED BY THIS DAEMON, AND THAT IS NOT A PREFERENCE.
+   It came from Google Fonts, and the failure mode is LOUD rather than graceful: with no font
+   the ligature NAME renders as literal text. After a reboot — the app starting before the
+   network is up — the sidebar read "smart_toy Personal Assistant" and the titlebar
+   "settings Settings". Reported by Stanley 2026-09-13; it had been on the checklist since
+   2026-09-08 as a known offline gap, and a reboot is what finally triggered it.
+
+   22 KB, because it is SUBSET to the fifteen icons these pages actually use — the full variable
+   font is about 3.7 MB. Adding a sixteenth icon means refetching it: see fonts/README.
+
+   `font-display:block` is the belt to that braces. For an icon font it is the correct value:
+   the browser hides the glyph while it waits instead of flashing the ligature name, which is
+   the exact symptom being fixed. The file is same-origin and local, so the wait is not
+   perceptible — and if it somehow never loads, blank beats "smart_toy". */
+@font-face{
+  font-family:"Material Symbols Rounded";
+  font-style:normal;
+  font-weight:100 700;
+  font-display:block;
+  src:url("/fonts/material-symbols-rounded.woff2") format("woff2");
+}
+.material-symbols-rounded{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24;
+  font-family:"Material Symbols Rounded";font-weight:normal;font-style:normal;line-height:1;
+  letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;
+  word-wrap:normal;direction:ltr;-webkit-font-feature-settings:'liga';
+  -webkit-font-smoothing:antialiased;user-select:none;}
+
+body{background:var(--page);color:var(--ink);font-family:var(--sans);height:100vh;
+  overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:1.5rem;-webkit-font-smoothing:antialiased;}
+
+/* SELECTABLE BY DEFAULT, and the chrome opts out. `body` carried `user-select:none` from the
+   design, where it buys the feel of a native app — but this app's CONTENT is text people need
+   out of it: a call transcript, an address someone read out, a number, the assistant's answer.
+   None of it could be selected, and there is no other way to copy it.
+   Native apps behave this way too: a mail message selects, the toolbar does not. So the rule
+   is inverted rather than deleted — chrome that is furniture stays unselectable, because
+   dragging across a sidebar and highlighting the navigation is the thing `none` was preventing.
+   (The icon font keeps its own `none` above for a sharper reason: selecting a Material Symbols
+   ligature copies the literal word "graphic_eq".) */
+.titlebar,.lights,.brand,.linebadge,.tbtn,.btn,.sw,.pill,.tag,.lbl,.lbl3,.sublbl,.sub,
+button,label,summary,nav{user-select:none;-webkit-user-select:none;}
+.window{width:100%;max-width:64rem;height:90vh;max-height:850px;background:var(--bg);
+  border-radius:1rem;border:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;
+  overflow:hidden;position:relative;
+  box-shadow:0 25px 60px -15px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.08);}
+
+/* IN A NATIVE WINDOW THERE IS NOTHING TO SIMULATE. The card above draws a rounded, shadowed
+ * window floating on a desktop — which is the illusion the design wants in a BROWSER, where
+ * there is no real frame. Inside a real window the OS already drew one, so ours is a second
+ * frame inset from the first: the same doubling as two sets of traffic lights, and the reason
+ * both are gated on the same flag rather than chosen once. */
+html.native body{background:var(--bg);padding:0;align-items:stretch;justify-content:flex-start;}
+html.native .window{max-width:none;height:100%;max-height:none;flex:1;
+  border-radius:0;border:0;box-shadow:none;}
+
+/* ---- titlebar -------------------------------------------------------------------------- */
+/* THE THREE CIRCLES ARE DRAWN BY US. In a browser they are the illusion the design intends; in
+ * the native window macOS draws its own, and two sets of lights is worse than none. `.native`
+ * goes on <html> when window.pywebview exists — see nativeChrome() in the pages. */
+/* 2.25rem = 36pt, chosen against Terminal and Chrome rather than against macOS's minimum.
+   The history is worth keeping because it is a real constraint, not indecision: with
+   `.fullSizeContentView` macOS places the traffic lights for ITS 28pt titlebar, centring them
+   on row 14, and does not move them for a taller bar. 44pt put them 8pt above the brand beside
+   them; 32pt still read as 2.5pt out, measured off a screenshot; 28pt lined up perfectly
+   because it IS the height macOS is positioning for — and then looked short next to every
+   other app.
+   So the bar stops chasing the lights and the shell MOVES them instead — see
+   `centreWindowButtons()`. That is what Chrome does, and it is only worth its fragility once
+   the height is chosen for looks rather than to make the arithmetic work.
+   `TitlebarDragView.height` MUST match; test_rules.py compares them. */
+.titlebar{height:2.25rem;background:var(--sidebar);border-bottom:1px solid var(--line);
+  padding:0 1rem;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+/* NO SIMULATED TRAFFIC LIGHTS ANYWHERE, since 2026-09-08. Three coloured dots that do nothing
+   were the design's way of making a browser tab feel like a window; in a native host macOS draws
+   real ones and ours had to be hidden, and in a browser they are decoration that cannot be
+   clicked. The markup is gone from the pages rather than hidden here. `.lights` survives as the
+   left-hand group of the titlebar, which is where the brand lives. */
+.lights{display:flex;align-items:center;gap:.5rem;}
+html.native .brand{margin-left:0;padding-left:0;border-left:0;}
+/* ROOM FOR THE REAL LIGHTS — AND ONLY IN THE SHELL. The Swift shell uses a full-size content
+   view with a transparent titlebar, so the page's own titlebar row sits UNDER macOS's window
+   controls and must leave their width free, or the AgentDuet mark lands beneath the close
+   button. pywebview is the other native host and gets an ordinary titlebar ABOVE the content,
+   where that reservation is simply an empty gap to the left of the brand — which is what it
+   looked like, and what `.native` alone could not tell apart. */
+html.native.shell .titlebar{padding-left:4.9rem;}
+.brand{margin-left:.75rem;padding-left:.5rem;border-left:1px solid rgba(255,255,255,.1);
+  display:flex;align-items:center;gap:.5rem;}
+/* THE REAL MARK, on a white plate — and the plate is not decoration. agentduet-logo.png has an
+   OPAQUE WHITE ground rather than a transparent one, so dropped straight onto this dark titlebar
+   it would show as a white rectangle with the logo inside. Keying the white out is not available
+   either: the robot's eyes and the inside of the 'a' are white too, so it would punch holes
+   through the mark. A white rounded tile takes the same shape the blue lettered square had, and
+   the logo's own ground merges into it invisibly.
+   Swap this for `background:none` the day a transparent asset exists. */
+/* NO WHITE TILE SINCE 2026-09-18. The mark used to arrive on an opaque white ground — every
+   one of its pixels was opaque and 84% of them pure white — so the pages put it on a white
+   rounded tile to make that square look deliberate. The ground is transparent now, so the tile
+   would be the only white left on a dark bar. */
+.brand .ad{width:1.25rem;height:1.25rem;background:none;
+  display:block;object-fit:contain;padding:1px;box-sizing:border-box;}
+.brand span{font-size:.75rem;font-weight:600;color:#cbd5e1;}
+.linebadge{display:none;align-items:center;gap:.5rem;padding:.25rem .75rem;border-radius:999px;
+  background:var(--slate900);border:1px solid rgba(255,255,255,.1);font-size:.75rem;}
+.linebadge.on{display:flex;}
+.linebadge .dot{width:.5rem;height:.5rem;border-radius:50%;background:var(--emerald);
+  animation:pulse 2s cubic-bezier(.4,0,.6,1) infinite;}
+.linebadge .l{color:var(--muted);font-size:11px;}
+.linebadge .v{font-family:var(--mono);color:var(--emerald);font-weight:600;font-size:11px;}
+/* NOT CONNECTED: the same badge, greyed and still. It is the connection light wherever the line
+   is known, so it has to be able to say the connection is down. */
+.linebadge.off .dot{background:var(--faint);animation:none;}
+.linebadge.off .v{color:var(--faint);}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.tbtn{font:inherit;font-size:.75rem;padding:.25rem .625rem;border-radius:.5rem;
+  background:var(--slate800);color:#cbd5e1;border:1px solid rgba(255,255,255,.1);cursor:pointer;
+  display:none;align-items:center;gap:.25rem;text-decoration:none;}
+.tbtn.on{display:flex;}
+.tbtn:hover{background:var(--slate700);}
+.tbtn .material-symbols-rounded{font-size:.875rem;}
+
+/* ---- content ----------------------------------------------------------------------------- */
+h1{font-size:1.125rem;font-weight:700;color:var(--ink);}
+h2{font-size:1rem;font-weight:700;color:var(--ink);}
+.sub{font-size:.75rem;color:var(--muted);}
+.scroll{flex:1;overflow-y:auto;padding:1.5rem;}
+.card{background:var(--card);border-radius:.75rem;border:1px solid var(--line);padding:1.25rem;
+  /* THE SAME .4rem EVERYTHING ELSE USES. At 1rem every child of a card sat 16px from the next —
+     and because a flex gap ADDS to a margin, the rows carrying their own .4rem ended up 22px
+     apart while the model rows they sit above were 6px apart. One card, two rhythms. A heading
+     and the box explaining it ("Folder", then "Saved to …") read as unrelated at that distance. */
+  display:flex;flex-direction:column;gap:.4rem;}
+/* AN EMPTY MESSAGE SLOT TAKES NO GAP. Each card keeps a div for what its buttons report, empty
+   until they do — and in a flex column an empty child still earns a gap, so a row followed by
+   one sat .4rem further from the next than its neighbours. Found in About, 2026-09-25. */
+.card > div:empty{display:none;}
+/* A MINIMUM, not a fixed height — a row that wraps must still grow. Without it the rows in
+   one card ranged from 20px, where the only control was a switch, to 42px where two buttons
+   sat, and the card read as unevenly spaced rather than as a list. The value is the height
+   a row holding `.btn` buttons takes naturally, so levelling up costs nothing and levelling
+   down would have clipped them. */
+.card .row{display:flex;align-items:center;justify-content:space-between;gap:1rem;
+  min-height:var(--ctl);}
+.lbl{font-size:.75rem;font-weight:600;color:var(--ink2);}
+/* A second line under a row label, for a cost worth stating where the switch is rather than in
+   a dialog nobody reads twice. Lives here with `.lbl` because it is a variant of it, not
+   because two pages use it yet. */
+/* WHERE A TURN CAME FROM, when it was not this window. Both halves carry it, because the
+   answer is the half that left the machine and arrived on someone's phone.
+   THREE ATTEMPTS, and the frontend-design skill settles it: a tracked-out all-caps label, and a
+   label placed above the content it describes, are both listed there as the commonest tells of
+   a generated page. My first version was a caps heading above the text; my second added a
+   border and floated it. Both were the thing the guidance names.
+   So: below the message, sentence case, no box. It is metadata about the message — the same
+   register as a timestamp — and it should read after the words, not before them. */
+.via{display:block;margin-top:.3rem;font-size:10.5px;font-weight:400;color:var(--faint);}
+.sublbl{display:block;font-size:10px;font-weight:400;color:var(--faint);margin-top:.15rem;}
+.lbl3{font-size:.75rem;font-weight:600;color:#cbd5e1;}
+.note{font-size:11px;color:var(--faint);line-height:1.6;}
+.tile{width:2.5rem;height:2.5rem;flex:0 0 2.5rem;border-radius:.75rem;background:rgba(37,99,235,.15);
+  color:var(--blue400);display:flex;align-items:center;justify-content:center;}
+.tile .material-symbols-rounded{font-size:1.25rem;}
+
+label.fl{display:block;font-size:.75rem;font-weight:600;color:#cbd5e1;margin-bottom:.25rem;}
+select,input[type=password],input[type=text],textarea{width:100%;font:inherit;font-size:.75rem;
+  background:var(--slate900);border:1px solid var(--line);border-radius:.5rem;padding:.625rem;
+  color:var(--ink2);font-family:inherit;box-sizing:border-box;min-height:var(--ctl);}
+/* AN EXACT HEIGHT, because the two engines disagree. A `select` takes its height from the native
+   control, and WebKit's is not Chrome's — so `min-height` alone matched the rows in a browser
+   and did not in the pywebview window, where the dropdown stood taller than every row beside it.
+   `height` leaves nothing for the platform to decide. */
+select{height:var(--ctl);}
+/* A textarea grows; the shared min-height would otherwise fight its own. */
+textarea{min-height:4.5rem;}
+textarea{min-height:4.5rem;resize:vertical;line-height:1.6;}
+input[readonly]{font-family:var(--mono);}
+
+.btn{padding:.375rem .75rem;background:var(--accent);color:#fff;font:inherit;font-size:.75rem;
+  font-weight:500;border:0;border-radius:.5rem;cursor:pointer;}
+.btn:hover{background:#3b82f6;}
+.btn:disabled{opacity:.5;cursor:default;}
+.btn.ghost{background:var(--slate800);border:1px solid rgba(255,255,255,.1);color:#cbd5e1;}
+.btn.ghost:hover{background:var(--slate700);}
+.link{font-size:.75rem;color:var(--blue400);background:none;border:0;cursor:pointer;
+  font-family:inherit;text-decoration:none;}
+.link:hover{text-decoration:underline;}
+
+/* The way out of an empty profile field. Sized to the text it replaces so the row does not
+   move when a name is finally set, and blue-underlined like every other link here rather than
+   a button: it goes somewhere, it does not do something. */
+.prof .setlink{color:var(--blue400);text-decoration:underline;font-size:inherit;}
+
+/* An action's reply, inside the model card it belongs to. It used to go to one div below the
+   whole list, and say() scrolls its target into view — so a click on any card threw the panel
+   to the bottom. Empty until something is said, so it costs no space. */
+.mcard .cmsg:not(:empty){margin-top:.5rem;}
+
+/* the design's peer-checked switch, as plain css */
+.sw{position:relative;display:inline-flex;align-items:center;cursor:pointer;flex-shrink:0;}
+.sw input{position:absolute;opacity:0;width:0;height:0;}
+.sw .track{width:2.25rem;height:1.25rem;background:var(--slate700);border-radius:999px;
+  position:relative;transition:background .15s;display:block;}
+.sw .track::after{content:"";position:absolute;top:2px;left:2px;width:1rem;height:1rem;
+  background:#fff;border-radius:50%;transition:transform .15s;}
+.sw input:checked + .track{background:var(--accent);}
+.sw input:checked + .track::after{transform:translateX(1rem);}
+
+.pill{padding:.25rem .75rem;border-radius:999px;background:rgba(16,185,129,.2);color:var(--emerald);
+  font-size:.75rem;font-weight:500;border:1px solid rgba(16,185,129,.3);display:flex;
+  align-items:center;gap:.375rem;white-space:nowrap;}
+.pill .dot{width:.5rem;height:.5rem;border-radius:50%;background:var(--emerald);
+  animation:pulse 2s cubic-bezier(.4,0,.6,1) infinite;}
+.pill.off{background:rgba(100,116,139,.2);color:var(--faint);border-color:rgba(100,116,139,.3);}
+.pill.off .dot{background:var(--faint);animation:none;}
+.tag{font-size:10px;font-family:var(--mono);padding:.125rem .5rem;border-radius:.25rem;
+  background:rgba(16,185,129,.2);color:var(--emerald);font-weight:500;}
+.tag.off{background:rgba(100,116,139,.2);color:var(--faint);}
+
+/* A READOUT, not a field. It had the input's fill, border and radius, so a line the owner
+   cannot edit looked exactly like the one above it that they can. Same fill as the card,
+   an accent rule down the left: not a text box, and not loose prose either. */
+.state{padding:.6rem .75rem;background:rgba(148,163,184,.06);border:0;
+  border-left:2px solid rgba(59,130,246,.55);border-radius:0 .375rem .375rem 0;
+  font-size:.75rem;color:#cbd5e1;line-height:1.6;}
+.state code{font-family:var(--mono);font-size:11px;color:var(--blue300);word-break:break-all;}
+.banner{padding:.75rem;border-radius:.5rem;background:rgba(59,130,246,.1);
+  border:1px solid rgba(59,130,246,.2);font-size:.75rem;color:var(--blue300);display:flex;
+  justify-content:space-between;align-items:center;}
+.banner .m{font-family:var(--mono);font-size:11px;}
+.msg{font-size:.75rem;padding:.625rem .75rem;border-radius:.5rem;white-space:pre-wrap;
+  line-height:1.6;}
+.msg.no{background:rgba(239,68,68,.12);color:#fca5a5;border:1px solid rgba(239,68,68,.3);}
+.msg.ok{background:rgba(16,185,129,.12);color:var(--emerald);border:1px solid rgba(16,185,129,.3);}
+
+.pick{display:block;padding:.75rem .875rem;border:1px solid var(--line);border-radius:.75rem;
+  font-size:.75rem;cursor:pointer;background:var(--slate900);transition:.12s;}
+.pick:hover{border-color:rgba(59,130,246,.3);}
+.pick:has(input:checked){border-color:rgba(59,130,246,.5);background:rgba(37,99,235,.1);}
+.pick input{width:auto;margin:0 .5rem 0 0;accent-color:var(--accent);}
+.pick b{font-weight:600;color:var(--ink2);}
+.pick .sm{display:block;margin:.35rem 0 0 1.4rem;color:var(--faint);font-size:11px;line-height:1.5;}
+
+/* ---- sign-in buttons -------------------------------------------------------------------- */
+/* The wizard's, and Settings' when signed out: one look, so the two cannot drift. */
+.ssos{width:100%;max-width:20rem;display:flex;flex-direction:column;gap:.75rem;padding-top:.5rem;}
+.sso{width:100%;padding:.625rem 1rem;border-radius:.75rem;font:inherit;font-size:.75rem;
+  font-weight:600;display:flex;align-items:center;justify-content:center;gap:.5rem;
+  cursor:pointer;border:1px solid rgba(255,255,255,.1);background:var(--slate900);
+  color:var(--ink2);transition:background .12s;}
+.sso:hover{background:var(--slate800);}

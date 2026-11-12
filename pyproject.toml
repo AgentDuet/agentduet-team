@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentduet-team"
+dynamic = ["version"]
+description = "Company call recording on your own Mac, without ASR or AI."
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+requires-python = ">=3.12"
+dependencies = ["agentduet>=1.1.0b8", "aiohttp>=3.9", "python-dotenv>=1.0", "certifi>=2024.2.2"]
+
+[project.optional-dependencies]
+ui = ["pywebview>=5.0"]
+test = ["numpy>=2", "pyflakes>=3"]
+
+[project.scripts]
+agentduet-team = "agentduet_desktop.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.dynamic]
+version = {attr = "agentduet_desktop.__version__"}
+
+[tool.setuptools.package-data]
+agentduet_desktop = ["*.css", "*.png", "fonts/**/*", "templates-team/**/*", "legal/team/**/*"]

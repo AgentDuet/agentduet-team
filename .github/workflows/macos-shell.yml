@@ -1,0 +1,25 @@
+name: macos-shell
+on:
+  push:
+    branches: ["**"]
+    paths: ["macos/**", "packaging/**", ".github/workflows/macos-shell.yml"]
+  pull_request:
+    paths: ["macos/**", "packaging/**", ".github/workflows/macos-shell.yml"]
+permissions:
+  contents: read
+jobs:
+  shell:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Team shell
+        run: swift build --package-path macos -c release -Xswiftc -warnings-as-errors -Xswiftc -DTEAM --product AgentDuetShell
+      - name: Assemble Team bundle
+        run: |
+          printf '#!/bin/sh\necho stand-in\n' > /tmp/team-daemon
+          chmod +x /tmp/team-daemon
+          packaging/make-macos-app.sh macos/.build/release/AgentDuetShell /tmp/team-daemon dist-shell
+          plutil -lint "dist-shell/AgentDuet Team.app/Contents/Info.plist"
+          test -x "dist-shell/AgentDuet Team.app/Contents/MacOS/AgentDuet Team"
+      - name: Audit Team shell strings
+        run: python3 packaging/audit-team.py --shell macos/.build/release/AgentDuetShell

@@ -1,0 +1,28 @@
+name: tests
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  tests:
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install '.[test]'
+      - name: Team rules
+        run: python tests/test_rules.py
+      - name: Team without AI or ASR
+        if: ${{ !cancelled() }}
+        run: python tests/test_recorder.py
+      - name: Ten concurrent calls
+        if: ${{ !cancelled() }}
+        run: python tests/test_concurrency.py 10

@@ -1,0 +1,109 @@
+AgentDuet Team: source pruning before the initial commit
+
+88 source paths removed from the Desktop origin/main file copy.
+Renames/replacements: templates-recorder -> templates-team; legal/recorder -> legal/team;
+audit-recorder.py -> audit-team.py; NOTICE.recorder -> root NOTICE.
+The existing .git and origin were preserved; no Desktop history was imported.
+
+Deleted paths (relative to repository root):
+docs/app-store.md
+docs/bench-models.py
+docs/design.md
+docs/experiments/anestt.swift
+docs/experiments/local-model-speed.md
+docs/onboarding-gap.md
+docs/thesis.md
+docs/tool-surface-risk.md
+macos/Sources/AgentDuetSTT/main.swift
+packaging/NOTICE.recorder
+packaging/appstore-spike.sh
+packaging/audit-recorder.py
+packaging/entitlements-appstore-helper.plist
+packaging/entitlements-appstore.plist
+src/agentduet_desktop/asker_actions.py
+src/agentduet_desktop/assistant.py
+src/agentduet_desktop/brain.py
+src/agentduet_desktop/brief.py
+src/agentduet_desktop/budget.py
+src/agentduet_desktop/canvas-default.html
+src/agentduet_desktop/canvas.py
+src/agentduet_desktop/capabilities.py
+src/agentduet_desktop/decider.py
+src/agentduet_desktop/digest.py
+src/agentduet_desktop/examples/README.md
+src/agentduet_desktop/examples/pizza-delivery/capability.json
+src/agentduet_desktop/examples/pizza-delivery/pizza-delivery.html
+src/agentduet_desktop/examples/pizza-delivery/pizza-delivery.md
+src/agentduet_desktop/folder_index.py
+src/agentduet_desktop/gate.py
+src/agentduet_desktop/hosts.py
+src/agentduet_desktop/identity.py
+src/agentduet_desktop/ingest.py
+src/agentduet_desktop/init.py
+src/agentduet_desktop/jobs.py
+src/agentduet_desktop/legal/privacy.md
+src/agentduet_desktop/legal/recorder/privacy.md
+src/agentduet_desktop/legal/recorder/terms.md
+src/agentduet_desktop/legal/terms.md
+src/agentduet_desktop/litert.py
+src/agentduet_desktop/live.py
+src/agentduet_desktop/llm.py
+src/agentduet_desktop/machine.py
+src/agentduet_desktop/memory.py
+src/agentduet_desktop/models.py
+src/agentduet_desktop/notify.py
+src/agentduet_desktop/people.py
+src/agentduet_desktop/permissions.py
+src/agentduet_desktop/policy.py
+src/agentduet_desktop/prompts.py
+src/agentduet_desktop/prompts/asker-voice.md
+src/agentduet_desktop/prompts/owner-audit-tools.md
+src/agentduet_desktop/prompts/owner-getting-started.md
+src/agentduet_desktop/recall.py
+src/agentduet_desktop/run_sim.py
+src/agentduet_desktop/schedule.py
+src/agentduet_desktop/search.py
+src/agentduet_desktop/secretary.html
+src/agentduet_desktop/secretary_mcp.py
+src/agentduet_desktop/secretary_tools.py
+src/agentduet_desktop/settings.html
+src/agentduet_desktop/setup.html
+src/agentduet_desktop/sim.html
+src/agentduet_desktop/slot.py
+src/agentduet_desktop/speed.py
+src/agentduet_desktop/suggest.py
+src/agentduet_desktop/templates-recorder/settings.md
+src/agentduet_desktop/templates/capabilities.json
+src/agentduet_desktop/templates/knowledge/owner.md
+src/agentduet_desktop/templates/knowledge/secretary.md
+src/agentduet_desktop/templates/people/README.md
+src/agentduet_desktop/templates/permissions.json
+src/agentduet_desktop/templates/settings.md
+src/agentduet_desktop/tools.py
+src/agentduet_desktop/toolstore.py
+src/agentduet_desktop/transcribe.py
+src/agentduet_desktop/vocab.py
+src/agentduet_desktop/voice.py
+src/agentduet_desktop/wasm/javy-plugin.wasm
+src/agentduet_desktop/wasm_host.py
+src/agentduet_desktop/web.html
+src/agentduet_desktop/web_ai.py
+tests/test_ai_edition.py
+tests/test_behaviour.py
+tests/test_boundary.py
+tests/test_briefs.py
+tests/test_isolation.py
+tests/test_wasm.py
+
+Verification before the initial commit:
+- tests/test_rules.py: 155 passed, 0 failed.
+- tests/test_recorder.py (Team): 71 passed, 0 failed.
+- Swift release shell with -DTEAM and warnings-as-errors: build passed.
+- tests/test_concurrency.py 10: 10/10 recordings; 13.3% recording CPU,
+  189.6 MB peak memory, 2.81 seconds merge queue on this machine.
+- PyInstaller build and native bundle assembly: passed.
+- Assembled bundle audit: CLEAN, no AI modules, libraries, data or shell strings.
+- Assembled frozen daemon: booted on an ephemeral loopback port; Team API panel verified.
+
+These checks do not certify live telephony capacity or Developer ID notarization.
+No push, release, tag, remote setting change or sibling checkout edit was performed.
