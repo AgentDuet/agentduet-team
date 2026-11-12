@@ -1,0 +1,3 @@
+# Team macOS build dependencies. Regenerate with packaging/lock.sh.
+.[ui]
+pyinstaller
