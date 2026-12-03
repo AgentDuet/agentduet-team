@@ -602,6 +602,14 @@ def test_recordings_are_aac_on_a_mac() -> None:
         got = audiofile.write(d / "plain.m4a", 2, rate, 2, pcm)
         eq("and asking for .m4a still keeps the call, as WAV", got and got.name, "plain.wav")
 
+    if audiofile._lame():
+        got = audiofile.write(d / "owner.mp3", 2, rate, 2, pcm)
+        eq("an owner-installed LAME keeps Team calls as MP3", got and got.name, "owner.mp3")
+        if got and got.suffix == ".mp3":
+            channels, r, width, frames = audiofile.read(got)
+            ok("LAME decodes the MP3 it wrote", (channels, r, width) == (2, rate, 2)
+               and abs(len(frames) / (channels * width * r) - 3.0) < 0.1)
+
     def refuse(*a, **k):
         raise _sp.CalledProcessError(1, "afconvert")
     with mock.patch.object(audiofile, "_afconvert", lambda: "/usr/bin/afconvert"), \
