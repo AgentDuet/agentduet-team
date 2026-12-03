@@ -1,0 +1,90 @@
+<Window x:Class="AgentDuetTeam.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="AgentDuet Team">
+  <Window.Resources>
+    <SolidColorBrush x:Key="WindowBrush" Color="#1B1B1B"/>
+    <SolidColorBrush x:Key="PaneBrush" Color="#202020"/>
+    <SolidColorBrush x:Key="CardBrush" Color="#2B2B2B"/>
+    <SolidColorBrush x:Key="SecondaryBrush" Color="#B8B8B8"/>
+    <SolidColorBrush x:Key="AccentBrush" Color="#85C7F3"/>
+  </Window.Resources>
+  <Grid x:Name="RootGrid" Background="{StaticResource WindowBrush}" SizeChanged="Root_SizeChanged">
+    <Grid.RowDefinitions><RowDefinition Height="48"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+    <Grid Grid.Row="0" Padding="18,0,150,0">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <Button x:Name="HeaderBackButton" Grid.Column="0" Content="←" Click="Back_Click" Visibility="Collapsed" Background="Transparent" BorderThickness="0" Foreground="White" FontSize="20" Margin="0,0,8,0"/>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="9" VerticalAlignment="Center">
+        <TextBlock Text="AgentDuet Team" Foreground="White" FontSize="13" FontWeight="SemiBold"/>
+        <Ellipse x:Name="ConnectionDot" Width="7" Height="7" Fill="#A0A0A0" VerticalAlignment="Center"/>
+        <TextBlock x:Name="ConnectionText" Text="Starting" Foreground="{StaticResource SecondaryBrush}" FontSize="13"/>
+      </StackPanel>
+      <Grid x:Name="TitleDragRegion" Grid.Column="2"/>
+      <Button x:Name="HeaderSettingsButton" Grid.Column="3" Content="⚙" Click="Settings_Click" Width="34" Height="34" FontSize="20" Background="Transparent" BorderThickness="0" Foreground="White" ToolTipService.ToolTip="Settings"/>
+    </Grid>
+    <Grid x:Name="LoadingPanel" Grid.Row="1" Visibility="Visible">
+      <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="16">
+        <TextBlock x:Name="StatusText" Text="Starting AgentDuet Team…" Foreground="White" TextWrapping="Wrap" MaxWidth="520" FontSize="16"/>
+        <ProgressRing x:Name="Progress" IsActive="True" Width="32" Height="32"/>
+        <Button x:Name="RetryButton" Content="Retry" Click="Retry_Click" Visibility="Collapsed" HorizontalAlignment="Center"/>
+      </StackPanel>
+    </Grid>
+    <Grid x:Name="HubPanel" Grid.Row="1" Visibility="Collapsed" Padding="12,4,12,12">
+      <Grid.ColumnDefinitions><ColumnDefinition x:Name="PeopleColumn" Width="238"/><ColumnDefinition x:Name="DetailColumn" Width="*"/></Grid.ColumnDefinitions>
+      <Grid x:Name="PeoplePanel" Grid.Column="0" Padding="4,6,12,0">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+        <TextBlock Text="Company lines" Foreground="{StaticResource SecondaryBrush}" FontSize="12" Margin="4,0,0,5"/>
+        <ListView x:Name="LinesList" Grid.Row="1" MaxHeight="118" SelectionChanged="Lines_SelectionChanged" SelectionMode="Single" Background="Transparent" BorderThickness="0" Margin="0,0,0,10">
+          <ListView.ItemTemplate><DataTemplate><StackPanel Padding="4,5"><TextBlock Text="{Binding Display}" Foreground="White" FontSize="13" TextTrimming="CharacterEllipsis"/><TextBlock Text="{Binding Detail}" Foreground="{StaticResource SecondaryBrush}" FontSize="11"/></StackPanel></DataTemplate></ListView.ItemTemplate>
+        </ListView>
+        <TextBox x:Name="SearchBox" Grid.Row="2" PlaceholderText="Search people" TextChanged="Search_TextChanged" Margin="0,0,0,10" Height="34"/>
+        <ListView x:Name="PeopleList" Grid.Row="3" SelectionChanged="People_SelectionChanged" SelectionMode="Single" Background="Transparent" BorderThickness="0">
+          <ListView.ItemTemplate><DataTemplate><Grid Padding="5,7"><Grid.ColumnDefinitions><ColumnDefinition Width="38"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><Border Width="34" Height="34" CornerRadius="17" Background="#343434" VerticalAlignment="Center"><TextBlock Text="{Binding Initials}" Foreground="White" FontWeight="SemiBold" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border><StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Display}" Foreground="White" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/><TextBlock Text="{Binding Detail}" Foreground="{StaticResource SecondaryBrush}" FontSize="11" TextTrimming="CharacterEllipsis"/></StackPanel></Grid></DataTemplate></ListView.ItemTemplate>
+        </ListView>
+      </Grid>
+      <Border x:Name="HubDetail" Grid.Column="1" Background="{StaticResource PaneBrush}" CornerRadius="12" Padding="28,20">
+        <Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+          <StackPanel HorizontalAlignment="Stretch" Spacing="7" Margin="0,0,0,25">
+            <Button x:Name="BackToPeopleButton" Content="Back to people" Click="BackToPeople_Click" Visibility="Collapsed" HorizontalAlignment="Left" Background="Transparent" BorderThickness="0" Foreground="White"/>
+            <Border Width="62" Height="62" CornerRadius="31" Background="#333333" HorizontalAlignment="Center"><TextBlock x:Name="PersonInitials" Text="" Foreground="White" FontSize="26" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="6"><TextBlock x:Name="PersonTitle" Text="Select a caller" Foreground="White" FontSize="22" FontWeight="SemiBold"/><Button Content="✎" Click="EditName_Click" Width="28" Height="28" Padding="0" Background="Transparent" BorderThickness="0" Foreground="White" ToolTipService.ToolTip="Edit name"/></StackPanel>
+            <TextBlock x:Name="PersonSubtitle" Text="" Foreground="{StaticResource SecondaryBrush}" FontSize="13" HorizontalAlignment="Center"/>
+          </StackPanel>
+          <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8" Margin="0,0,0,12" HorizontalAlignment="Center"><Button x:Name="AddContactButton" Content="Add to Contacts" Click="AddContact_Click" Visibility="Collapsed"/><Button Content="Open recordings" Click="OpenFolder_Click"/><Button Content="Refresh" Click="Refresh_Click"/></StackPanel>
+          <ListView x:Name="CallsList" Grid.Row="2" Background="Transparent" BorderThickness="0">
+            <ListView.ItemTemplate><DataTemplate><Grid Padding="2,7"><Grid.ColumnDefinitions><ColumnDefinition Width="34"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><Button Grid.Column="0" Content="▶" Tag="{Binding Id}" Click="PlayCall_Click" Width="28" Height="28" Padding="0" CornerRadius="14" Background="#333333" Foreground="White" ToolTipService.ToolTip="Play recording"/><StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2"><TextBlock Text="{Binding Title}" Foreground="White" FontSize="13" FontWeight="SemiBold"/><TextBlock Text="{Binding Detail}" Foreground="{StaticResource SecondaryBrush}" FontSize="12" TextWrapping="Wrap"/></StackPanel><StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4"><Button Content="Export" Tag="{Binding Id}" Click="ExportCall_Click" Background="Transparent" BorderThickness="0" Foreground="{StaticResource SecondaryBrush}"/><Button Content="Delete" Tag="{Binding Id}" Click="DeleteCall_Click" Background="Transparent" BorderThickness="0" Foreground="{StaticResource SecondaryBrush}"/></StackPanel></Grid></DataTemplate></ListView.ItemTemplate>
+          </ListView>
+        </Grid>
+      </Border>
+    </Grid>
+    <Grid x:Name="SettingsPanel" Grid.Row="1" Visibility="Collapsed" Padding="12,4,12,12">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="198"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+      <StackPanel Grid.Column="0" Padding="8,5,14,0" Spacing="3">
+        <Button x:Name="AccountNav" Content="♙  Account" Click="AccountNav_Click" HorizontalContentAlignment="Left" Height="36"/>
+        <Button x:Name="RecordingNav" Content="♧  Recording" Click="RecordingNav_Click" HorizontalContentAlignment="Left" Height="36"/>
+        <Button x:Name="PermissionsNav" Content="◇  Permissions" Click="PermissionsNav_Click" HorizontalContentAlignment="Left" Height="36"/>
+        <Button x:Name="AboutNav" Content="ⓘ  About" Click="AboutNav_Click" HorizontalContentAlignment="Left" Height="36"/>
+      </StackPanel>
+      <Border Grid.Column="1" Background="{StaticResource PaneBrush}" CornerRadius="12" Padding="20,24">
+        <ScrollViewer><StackPanel Spacing="12">
+          <TextBlock x:Name="SettingsNotice" Foreground="{StaticResource AccentBrush}" TextWrapping="Wrap"/>
+          <StackPanel x:Name="AccountSection" Spacing="12">
+            <TextBlock x:Name="AccountHeading" Text="Account" Foreground="White" FontSize="25" FontWeight="SemiBold"/>
+            <Border Background="{StaticResource CardBrush}" CornerRadius="9"><StackPanel><Grid Padding="14,12"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="Name" Foreground="White" VerticalAlignment="Center"/><TextBlock x:Name="AccountNameText" Grid.Column="1" Foreground="White" VerticalAlignment="Center" Margin="0,0,12,0"/><Button Grid.Column="2" Content="Edit…" Tag="name" Click="EditAccount_Click"/></Grid><Rectangle Height="1" Fill="#3B3B3B"/><Grid Padding="14,12"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="Your number" Foreground="White"/><TextBlock x:Name="AccountPhoneText" Grid.Column="1" Foreground="White" Margin="0,0,12,0"/><Button Grid.Column="2" Content="Edit…" Tag="phone" Click="EditAccount_Click"/></Grid></StackPanel></Border>
+            <TextBlock Text="AgentDuet Connection" Foreground="White" FontWeight="SemiBold" Margin="0,7,0,0"/>
+            <Border Background="{StaticResource CardBrush}" CornerRadius="9"><StackPanel><Grid Padding="14,12"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="Status" Foreground="White"/><TextBlock x:Name="AccountStatus" Grid.Column="1" Foreground="White"/></Grid><Rectangle Height="1" Fill="#3B3B3B"/><Grid Padding="14,12"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="Account" Foreground="White"/><TextBlock x:Name="AccountIdentityText" Grid.Column="1" Foreground="White" Margin="0,0,10,0"/><Button x:Name="AccountActionButton" Grid.Column="2" Content="Sign in…" Click="AccountAction_Click"/></Grid></StackPanel></Border>
+            <Button x:Name="FinishButton" Content="Finish setup" Click="Finish_Click" Visibility="Collapsed" HorizontalAlignment="Left" Background="{StaticResource AccentBrush}" Foreground="#111111"/>
+          </StackPanel>
+          <StackPanel x:Name="RecordingSection" Spacing="12" Visibility="Collapsed"><TextBlock Text="Recording" Foreground="White" FontSize="25" FontWeight="SemiBold"/><Border Background="{StaticResource CardBrush}" CornerRadius="9"><Grid Padding="14,12"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="Folder" Foreground="White" VerticalAlignment="Center"/><TextBlock x:Name="StorageText" Grid.Column="1" Foreground="White" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="12,0"/><Button Grid.Column="2" Content="Choose…" Click="ChooseFolder_Click" Margin="0,0,7,0"/><Button Grid.Column="3" Content="Open in Explorer" Click="OpenFolder_Click"/></Grid></Border><Border Background="{StaticResource CardBrush}" CornerRadius="9" Padding="14,10"><ToggleSwitch x:Name="RecordSwitch" Header="Record company calls" Toggled="Record_Toggled"/></Border></StackPanel>
+          <StackPanel x:Name="PermissionsSection" Spacing="12" Visibility="Collapsed"><TextBlock Text="Permissions" Foreground="White" FontSize="25" FontWeight="SemiBold"/><Border Background="{StaticResource CardBrush}" CornerRadius="9" Padding="14,13"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="Recordings folder access" Foreground="White"/><TextBlock Text="Allowed" Grid.Column="1" Foreground="#75D879"/></Grid></Border><Border Background="{StaticResource CardBrush}" CornerRadius="9" Padding="14,9"><ToggleSwitch x:Name="LoginSwitch" Header="Start when I log in" Toggled="Login_Toggled"/></Border></StackPanel>
+          <StackPanel x:Name="AboutSection" Spacing="12" Visibility="Collapsed"><TextBlock Text="About" Foreground="White" FontSize="25" FontWeight="SemiBold"/><Border Background="{StaticResource CardBrush}" CornerRadius="9" Padding="14,13"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="Version" Foreground="White"/><TextBlock x:Name="AboutText" Grid.Column="1" Foreground="White" TextTrimming="CharacterEllipsis" MaxWidth="300"/></Grid></Border><Border Background="{StaticResource CardBrush}" CornerRadius="9"><StackPanel><Grid Padding="14,11"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="Logs" Foreground="White"/><Button Grid.Column="1" Content="Export logs…" Click="ExportLogs_Click"/></Grid><Rectangle Height="1" Fill="#3B3B3B"/><Grid Padding="14,11"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="Agreed to" Foreground="White"/><Button Grid.Column="1" Content="Terms of Use" Click="Terms_Click" Margin="0,0,7,0"/><Button Grid.Column="2" Content="Privacy Policy" Click="Terms_Click"/></Grid></StackPanel></Border><Border Background="{StaticResource CardBrush}" CornerRadius="9" Padding="14,10"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><StackPanel><TextBlock Text="Updates" Foreground="White"/><TextBlock Text="Team checks its private release feed." Foreground="{StaticResource SecondaryBrush}" FontSize="11"/></StackPanel><Button Grid.Column="1" Content="Check now" Click="CheckUpdate_Click" Background="{StaticResource AccentBrush}" Foreground="#111111"/></Grid></Border></StackPanel>
+          <!-- Values are edited in native dialogs; these fields hold the current values. -->
+          <TextBox x:Name="NameBox" Visibility="Collapsed"/><TextBox x:Name="PhoneBox" Visibility="Collapsed"/><TextBox x:Name="UuidBox" Visibility="Collapsed"/><PasswordBox x:Name="KeyBox" Visibility="Collapsed"/><TextBox x:Name="RenameBox" Visibility="Collapsed"/>
+        </StackPanel></ScrollViewer>
+      </Border>
+    </Grid>
+    <Border x:Name="PlayerShell" Grid.Row="1" Background="{StaticResource CardBrush}" CornerRadius="12" Padding="12" Width="460" Height="98" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed">
+      <MediaPlayerElement x:Name="Player" AreTransportControlsEnabled="True"/>
+    </Border>
+  </Grid>
+</Window>

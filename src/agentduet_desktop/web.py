@@ -669,7 +669,8 @@ def make_app(token: str) -> web.Application:
             audio = sum((af / n).stat().st_size for n in names) if names else 0
             return {
                 "at": r.get("at", ""), "call_id": r.get("call_id", ""),
-                "mode": r.get("mode", ""), "files": len(names), "bytes": audio,
+                "mode": r.get("mode", ""), "line": r.get("line", ""),
+                "files": len(names), "bytes": audio,
                 # THE ONE FILE TO PLAY: the merge, both sides in one — never a single leg,
                 # which is half a conversation. Empty until the merge is done.
                 **_playable(af, names),
@@ -1058,6 +1059,11 @@ def make_app(token: str) -> web.Application:
         # first page load. Written on both paths because pressing the button is what "finished"
         # means, whether or not there was a second copy to promote.
         _mark_setup_done()
+        if os.name == "nt":
+            # Inno Setup installed the whole onedir payload already. There is no
+            # Linux-style symlink to promote, and restarting here would drop the
+            # WinUI window's live API connection during first run.
+            return web.json_response({"ok": True, "message": "Setup complete. Team is recording in the background."})
         msg = service.handover()
         # NOTHING TO HAND OVER TO IS NOT A FAILURE. Handover promotes the INSTALLED copy and
         # stands this one down; with no install there is simply no second copy to promote, and

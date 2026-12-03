@@ -118,6 +118,10 @@ def cmd_status(args) -> int:
     # than a build that shipped without the dependency.
     from . import shell as _shell
     _w, _wwhy = _shell.window_support()
+    if sys.platform == "win32" and getattr(sys, "frozen", False):
+        from pathlib import Path
+        if (Path(sys.executable).parent.parent / "AgentDuetTeam.exe").is_file():
+            _w, _wwhy = True, ""
     print(f"  window   : {'native' if _w else 'browser — ' + _wwhy}")
 
     pass
