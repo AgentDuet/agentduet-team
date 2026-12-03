@@ -1,6 +1,6 @@
 # AgentDuet Team
 
-Standalone macOS app for recording company calls. Team carries calls between humans and
+Standalone macOS and Windows app for recording company calls. Team carries calls between humans and
 records both sides; it contains no ASR, transcription, model runtime, assistant, or AI tools.
 The sibling `../agentduet-desktop` checkout is reference only. Never modify it from this project.
 
@@ -19,7 +19,9 @@ The sibling `../agentduet-desktop` checkout is reference only. Never modify it f
   `agentduet-desktop` as the shell's internal launch protocol.
 - `carry.py` captures calls, `merge.py` aligns and merges the legs, `calls.py` indexes them,
   and `web.py` serves the token-protected local API. `secretary_agent.py` is the call-only daemon.
-- `macos/Sources/AgentDuetShell/` is the native UI, built with `-D TEAM`. No speech helper.
+- `macos/Sources/AgentDuetShell/` is the macOS native UI, built with `-D TEAM`.
+- `windows/AgentDuetTeam/` is the native WinUI 3 shell. It calls the local Team API,
+  starts the windowless Python daemon, and stays in the tray when the window closes.
 - Setup seeds `templates-team/`; Terms and Privacy Policy are under `legal/team/`.
 
 ## Working rules
@@ -52,6 +54,11 @@ swift build --package-path macos -c release -Xswiftc -warnings-as-errors -Xswift
 AI modules/data, blocked AI library imports, every core module, audio merge/delete, daemon
 startup and API routes. Concurrency uses ten synthetic 30-second calls, each with distinct
 per-side tones; it does not contact the telephony platform.
+
+Windows builds run in `.github/workflows/windows.yml`: PyInstaller freezes the Team daemon,
+`dotnet publish` includes the .NET and Windows App SDK runtimes, and Inno Setup makes a per-user
+installer. The workflow boots the frozen daemon and checks
+the authenticated API. See [Windows setup](docs/windows.md) for the build and device checklist.
 
 ## Build and release
 

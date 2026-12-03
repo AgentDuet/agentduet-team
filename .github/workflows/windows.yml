@@ -1,0 +1,56 @@
+name: windows
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Install Team backend and build tools
+        run: python -m pip install . pyinstaller pip-licenses
+      - name: Python rules and recording tests
+        run: |
+          python -m pip install ".[test]"
+          python tests/test_recorder.py
+          python tests/test_concurrency.py 10
+      - name: Freeze Team backend
+        run: python -m PyInstaller --noconfirm --distpath dist-bin packaging/agentduet-desktop.spec
+      - name: Audit frozen Team (no AI or ASR)
+        run: python packaging/windows/audit.py
+      - name: Check frozen Team daemon and local API
+        env:
+          AGENTDUET_HOME: ${{ runner.temp }}\team-smoke
+        run: python packaging/windows/smoke.py
+      - name: Publish WinUI shell with app-local runtimes
+        run: |
+          dotnet publish windows/AgentDuetTeam/AgentDuetTeam.csproj -c Release -r win-x64 --self-contained true -o dist-bin/winui
+          if (!(Test-Path dist-bin/winui/AgentDuetTeam.exe)) { throw 'WinUI shell missing' }
+      - name: Include third-party notices
+        run: |
+          pip-licenses --with-license-file --no-license-path --with-notice-file --format=plain-vertical --ignore-packages pip-licenses prettytable wcwidth pip setuptools wheel --output-file dist-bin/THIRD-PARTY-NOTICES.txt
+      - name: Build per-user installer
+        run: |
+          choco install innosetup --no-progress -y
+          $version = python -c 'import agentduet_desktop; print(agentduet_desktop.__version__)'
+          & 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe' "/DAppVersion=$version" packaging/windows/team.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: agentduet-team-windows-x64
+          path: dist-bin/agentduet-team-windows-x64.exe
+          if-no-files-found: error

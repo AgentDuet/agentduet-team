@@ -1,4 +1,4 @@
-# Team macOS daemon: no AI or speech runtimes, including transitive imports.
+# Team daemon on macOS and Windows: no AI or speech runtimes.
 import sys
 from pathlib import Path
 from PyInstaller.utils.hooks import collect_data_files, collect_submodules
@@ -34,12 +34,20 @@ datas += collect_data_files("certifi")
 a = Analysis([str(Path(SPECPATH).parent / "entry.py")],
     pathex=[str(Path(SPECPATH).parent / "src")],
     binaries=[], datas=datas,
-    hiddenimports=[*collect_submodules("agentduet_desktop"), *collect_submodules("aiohttp"), "certifi", "webview"],
+    hiddenimports=[*collect_submodules("agentduet_desktop"), *collect_submodules("aiohttp"),
+                   "certifi", *(["webview"] if sys.platform == "darwin" else [])],
     excludes=[*edition.AI_LIBRARIES, *("agentduet_desktop." + m for m in edition.AI_MODULES)])
 pyz = PYZ(a.pure)
 exe = EXE(pyz, a.scripts, [("X utf8=1", None, "OPTION")],
     exclude_binaries=True, name="agentduet-desktop", console=True, upx=False)
-coll = COLLECT(exe, a.binaries, a.datas, strip=False, upx=False, name="agentduet-desktop")
-app = BUNDLE(coll, name="AgentDuet Team.app", icon=None,
-    bundle_identifier="com.b3networks.agentduet-team",
-    info_plist={"CFBundleName": "AgentDuet Team", "LSMinimumSystemVersion": "14.0"})
+if sys.platform == "win32":
+    background = EXE(pyz, a.scripts, [("X utf8=1", None, "OPTION")],
+        exclude_binaries=True, name="agentduet-team-daemon", console=False, upx=False)
+    coll = COLLECT(exe, background, a.binaries, a.datas, strip=False, upx=False,
+                   name="agentduet-desktop")
+else:
+    coll = COLLECT(exe, a.binaries, a.datas, strip=False, upx=False, name="agentduet-desktop")
+if sys.platform == "darwin":
+    app = BUNDLE(coll, name="AgentDuet Team.app", icon=None,
+        bundle_identifier="com.b3networks.agentduet-team",
+        info_plist={"CFBundleName": "AgentDuet Team", "LSMinimumSystemVersion": "14.0"})

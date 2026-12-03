@@ -8,6 +8,13 @@ import os
 import pathlib
 import sys
 
+if sys.platform == "win32" and sys.stderr is None:
+    # PyInstaller's windowless background executable has no console streams. The
+    # daemon writes its real diagnostics to run/daemon.log.
+    sys.stderr = open(os.devnull, "w")
+    sys.stdout = open(os.devnull, "w")
+    os.environ.setdefault("AGENTDUET_QUIET", "1")
+
 
 def _trust_the_bundled_cas() -> None:
     """Point OpenSSL at the CA bundle we ship. WITHOUT THIS THE BINARY CANNOT REACH THE PLATFORM.

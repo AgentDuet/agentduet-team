@@ -143,16 +143,23 @@ def on_path() -> bool:
 def status() -> dict:
     """Everything the installer page needs to decide what to offer."""
     mac = sys.platform == "darwin"
+    windows = sys.platform == "win32"
     bundle = _app_bundle() if mac else None
+    win_shell = pathlib.Path(sys.executable).parent.parent / "AgentDuetTeam.exe"
+    win_installed = bool(getattr(sys, "frozen", False) and win_shell.is_file())
+    win_target = (win_shell.parent if win_installed else
+                  pathlib.Path(os.environ.get("LOCALAPPDATA", pathlib.Path.home() / "AppData/Local"))
+                  / "Programs/AgentDuet Team")
     return {
         "frozen": bool(getattr(sys, "frozen", False)),
         "running_from": str(bundle or running_from()),
-        "target": "/Applications" if mac else str(installed_path()),
+        "target": "/Applications" if mac else str(win_target if windows else installed_path()),
         "installed": bool(bundle and str(bundle).startswith("/Applications/")) if mac
+                     else win_installed if windows
                      else is_installed(),
         # An install that is present but STALE must not read as done, or the page marks its own
         # step complete and the hand-over launches older code than the owner just downloaded.
-        "current": True if mac else is_current(),
+        "current": True if mac or windows else is_current(),
         "current_version": current_version(),
         "this_build": build_id(),
         "versions": installed_versions(),
@@ -189,6 +196,13 @@ def install() -> str:
                 f"Drag AgentDuet Team to your Applications folder, then open it from there. "
                 f"Until you do, your AI assistant will be told to launch the secretary from "
                 f"this location — and moving it later would break that link.")
+
+    if sys.platform == "win32":
+        # Inno Setup owns the entire onedir payload. Copying only this executable
+        # would leave its Python DLLs and package data behind.
+        return ("Installed by the AgentDuet Team setup program."
+                if status()["installed"] else
+                "Run the AgentDuet Team setup program to install the complete app.")
 
     src = running_from()
     payload = version_path(build_id())

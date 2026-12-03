@@ -8,6 +8,8 @@
 /build/
 # SwiftPM's output for the native shell — same class as the above.
 /macos/.build/
+/windows/**/bin/
+/windows/**/obj/
 *.spec.bak
 *.dmg
 *.app/
@@ -55,3 +57,5 @@ macos/.build-team/
 
 # Finder folder metadata
 .DS_Store
+
+windows-recorder-screens-reference
