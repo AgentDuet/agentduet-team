@@ -149,8 +149,19 @@ def _write_wav(path: pathlib.Path, channels: int, rate: int, width: int, frames:
 
 def read(path: pathlib.Path) -> tuple[int, int, int, bytes]:
     """(channels, rate, sample width, PCM frames) of a kept recording. Raises OSError."""
-    if path.suffix.lower() in (".m4a", ".mp3"):           # macOS reads both; it writes AAC only
-        tool = _afconvert()
+    if path.suffix.lower() in (".m4a", ".mp3"):
+        # LAME can read the MP3 it wrote, even where macOS's afconvert cannot.
+        lame = _lame() if path.suffix.lower() == ".mp3" else None
+        if lame:
+            with tempfile.TemporaryDirectory() as tmp:
+                pcm = pathlib.Path(tmp) / "call.wav"
+                try:
+                    subprocess.run([lame, "--decode", "--quiet", str(path), str(pcm)],
+                                   check=True, capture_output=True, timeout=TIMEOUT_SECONDS)
+                    return _read_wav(pcm)
+                except (OSError, subprocess.SubprocessError):
+                    pass  # An older MP3 may still be readable by afconvert.
+        tool = shutil.which("afconvert")
         if not tool:
             raise OSError(f"{path.name}: no decoder on this machine")
         with tempfile.TemporaryDirectory() as tmp:
@@ -194,15 +205,22 @@ def seconds(path: pathlib.Path) -> float | None:
 def _seconds(path: pathlib.Path) -> float | None:
     if path.suffix.lower() in (".m4a", ".mp3"):
         tool = shutil.which("afinfo")
-        if not tool:
-            return None
-        try:
-            out = subprocess.run([tool, str(path)], capture_output=True, text=True,
-                                 timeout=30, check=True).stdout
-        except (OSError, subprocess.SubprocessError):
-            return None
-        m = re.search(r"estimated duration:\s*([\d.]+)", out)
-        return float(m.group(1)) if m else None
+        if tool:
+            try:
+                out = subprocess.run([tool, str(path)], capture_output=True, text=True,
+                                     timeout=30, check=True).stdout
+                m = re.search(r"estimated duration:\s*([\d.]+)", out)
+                if m:
+                    return float(m.group(1))
+            except (OSError, subprocess.SubprocessError):
+                pass
+        if path.suffix.lower() == ".mp3" and _lame():
+            try:
+                channels, rate, width, frames = read(path)
+                return len(frames) / float(channels * width * rate)
+            except OSError:
+                pass
+        return None
     try:
         with wave.open(str(path), "rb") as w:
             return w.getnframes() / float(w.getframerate() or 1)
