@@ -13,11 +13,14 @@ jobs:
           - os: macos-26
             name: macos-arm64
     runs-on: ${{ matrix.os }}
+    # Signing secrets live in the `release` environment, which deploys from `main` only; any
+    # other branch gets `unsigned` (no secrets) and builds an unsigned DMG, as a fork would.
+    environment: ${{ github.ref == 'refs/heads/main' && 'release' || 'unsigned' }}
     defaults:
       run:
         shell: bash
     permissions:
-      contents: read        # GITHUB_TOKEN needs this to clone the SDK repo
+      contents: read
     env:
       APPLE_CERT_P12: ${{ secrets.APPLE_CERT_P12 }}
       MACOSX_DEPLOYMENT_TARGET: "14.0"
@@ -25,9 +28,11 @@ jobs:
       APP_NAME: AgentDuet Team
       ARTIFACT: agentduet-team
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false  # nothing after checkout uses git; keeps the token off disk
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"      # the floor the SDK requires
 
@@ -53,7 +58,7 @@ jobs:
             echo "::error::the team reports an AI component"; exit 1
           fi
           "$BIN" run --headless --no-channel > run.log 2>&1 &
-          for i in $(seq 1 30); do
+          for _ in $(seq 1 30); do
             grep -q "Owner site: http" run.log 2>/dev/null && break
             sleep 1
           done
@@ -190,7 +195,7 @@ jobs:
           xcrun stapler validate "$DMG"
           spctl -a -t open --context context:primary-signature -vv "$DMG"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: runner.os == 'macOS'
         with:
           name: ${{ env.ARTIFACT }}-${{ matrix.name }}
