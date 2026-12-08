@@ -29,6 +29,7 @@ import signal
 import subprocess
 import sys
 import time
+import ctypes
 from datetime import datetime
 
 from . import paths
@@ -56,6 +57,10 @@ def _alive(pid: int) -> bool:
     daemon is spawned by the mcp server and stays its child, so between exiting and the parent
     reaping it there is a window where the pid still answers.
     """
+    if sys.platform == "win32":
+        # os.kill(pid, 0) is not a harmless existence probe on Windows: Python maps
+        # non-console signals to TerminateProcess. Query the handle instead.
+        return _windows_executable(pid) is not None
     try:
         os.kill(pid, 0)
     except (OSError, ProcessLookupError):
@@ -93,6 +98,28 @@ def _is_ours(pid: int) -> bool:
 
     So: the executable is named agentduet-desktop (frozen), or argv names our module (from source).
     """
+    if sys.platform == "win32":
+        executable = _windows_executable(pid)
+        # Match the whole path. Recorder uses the same internal daemon name, and a
+        # recycled PID must never allow Team to stop Recorder.
+        if not executable:
+            return False
+        if not getattr(sys, "frozen", False):
+            # A source checkout runs as python.exe, shared by unrelated programs.
+            # Require the module in this PID's command line as well.
+            try:
+                command = subprocess.run(
+                    ["powershell", "-NoProfile", "-NonInteractive", "-Command",
+                     f"(Get-CimInstance Win32_Process -Filter 'ProcessId = {pid}').CommandLine"],
+                    capture_output=True, text=True, timeout=5).stdout
+                return (os.path.normcase(executable) == os.path.normcase(sys.executable)
+                        and "-m agentduet_desktop.cli" in command)
+            except (OSError, subprocess.SubprocessError):
+                return False
+        own_dir = pathlib.Path(sys.executable).parent
+        allowed = {own_dir / "agentduet-desktop.exe", own_dir / "agentduet-team-daemon.exe"}
+        return os.path.normcase(executable) in {os.path.normcase(str(p)) for p in allowed}
+
     def _matches(argv: list[str]) -> bool:
         if not argv:
             return False
@@ -126,6 +153,33 @@ def _is_ours(pid: int) -> bool:
         return _matches(out.stdout.split())
     except (OSError, subprocess.SubprocessError):
         return False
+
+
+def _windows_executable(pid: int) -> str | None:
+    """Executable path of a live Windows process, or None. No signal is sent."""
+    if sys.platform != "win32":
+        return None
+    from ctypes import wintypes
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel.OpenProcess.argtypes = (wintypes.DWORD, wintypes.BOOL, wintypes.DWORD)
+    kernel.OpenProcess.restype = wintypes.HANDLE
+    kernel.WaitForSingleObject.argtypes = (wintypes.HANDLE, wintypes.DWORD)
+    kernel.QueryFullProcessImageNameW.argtypes = (
+        wintypes.HANDLE, wintypes.DWORD, wintypes.LPWSTR, ctypes.POINTER(wintypes.DWORD))
+    kernel.CloseHandle.argtypes = (wintypes.HANDLE,)
+    handle = kernel.OpenProcess(0x1000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
+    if not handle:
+        return None
+    try:
+        if kernel.WaitForSingleObject(handle, 0) != 0x102:  # WAIT_TIMEOUT means still alive
+            return None
+        path = ctypes.create_unicode_buffer(32768)
+        length = wintypes.DWORD(len(path))
+        if kernel.QueryFullProcessImageNameW(handle, 0, path, ctypes.byref(length)):
+            return path.value
+        return None
+    finally:
+        kernel.CloseHandle(handle)
 
 
 def running_pid() -> int | None:
@@ -210,8 +264,9 @@ def service_status() -> str:
         number = status.NUMBER_FILE.read_text().strip()
     except OSError:
         number = ""
-    out.append(f"  reachable  {number + ' — call or message this to try it' if number else
-                              'no number reported by the channel yet'}")
+    reachable = (number + " — call this to try it" if number else
+                 "no number reported by the channel yet")
+    out.append(f"  reachable  {reachable}")
 
     tail = _last_lines()
     if tail:
@@ -254,8 +309,12 @@ def service_start() -> str:
     except (ChildProcessError, OSError, AttributeError):
         pass
 
+    background = pathlib.Path(sys.executable).with_name("agentduet-team-daemon.exe")
+    command = ([str(background if sys.platform == "win32" and background.is_file()
+                    else sys.executable), "run", "--headless"] if getattr(sys, "frozen", False)
+               else [sys.executable, "-m", "agentduet_desktop.cli", "run", "--headless"])
     subprocess.Popen(
-        [sys.executable, "-m", "agentduet_desktop.cli", "run", "--headless"],
+        command,
         stdout=log, stderr=log, stdin=subprocess.DEVNULL, close_fds=True, **kwargs)
 
     for _ in range(20):

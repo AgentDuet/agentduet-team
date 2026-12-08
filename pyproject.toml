@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "agentduet-team"
 dynamic = ["version"]
-description = "Company call recording on your own Mac, without ASR or AI."
+description = "Company call recording on macOS and Windows, without ASR or AI."
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
 requires-python = ">=3.12"

@@ -61,6 +61,10 @@ def _target() -> pathlib.Path | None:
     if link.is_symlink() and link.resolve().is_file():
         return link
     if getattr(sys, "frozen", False):
+        if sys.platform == "win32":
+            background = pathlib.Path(sys.executable).with_name("agentduet-team-daemon.exe")
+            if background.is_file():
+                return background
         return pathlib.Path(sys.executable)
     return None                      # from source there is nothing durable to register
 
@@ -120,7 +124,7 @@ def install_login_item() -> str:
                 "download folder or a dev venv. Install it first, then try again.")
     path = _unit_path()
     body = (_plist(exe) if sys.platform == "darwin"
-            else f'@echo off\r\nstart "" "{exe}" run --headless\r\n'
+            else f'@echo off\r\nstart "" "{str(exe).replace("%", "%%")}" run --headless\r\n'
             if sys.platform.startswith("win") else _unit(exe))
     try:
         path.parent.mkdir(parents=True, exist_ok=True)

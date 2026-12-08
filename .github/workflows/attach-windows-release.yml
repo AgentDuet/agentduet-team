@@ -1,0 +1,32 @@
+name: attach-windows-release
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Verified Windows build run
+        required: true
+      tag:
+        description: Existing team-v release tag
+        required: true
+jobs:
+  attach:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          name: agentduet-team-windows-x64
+          path: artifacts
+      - name: Attach verified Team installer
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ inputs.tag }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_TAG" == team-v* ]] || { echo "Expected a team-v release"; exit 1; }
+          gh release upload "$RELEASE_TAG" artifacts/agentduet-team-windows-x64.exe --repo "$REPOSITORY"

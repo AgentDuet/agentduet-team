@@ -394,7 +394,7 @@ def test_logs_can_be_exported() -> None:
     (run / "daemon.log").write_text(
         'GET /api/panel?t=Cm6ShSlph7nVJaPNwbAlbA HTTP/1.1\n'
         'connect with api_key=sk-live-123 and Authorization: Bearer eyJhbGciOi.x.y\n'
-        '{"refresh_token": "rt-abc"} call from +6598554074\n')
+        '{"refresh_token": "rt-abc"} call from +6591234567\n')
     (run / "permissions.json").write_text('{"documents": "granted"}')
     (run / "contacts.json").write_text('{"access": "allowed", "read": 3, "names": {"+65": "Cen"}}')
     (run / "owner_chat.json").write_text('{"secret": "chat"}')
@@ -407,7 +407,7 @@ def test_logs_can_be_exported() -> None:
        and "t=REDACTED" in log, log)
     ok("and anything else shaped like a secret", "sk-live-123" not in log and "eyJhbGciOi" not in log
        and "rt-abc" not in log, log)
-    ok("the numbers stay — they are what a diagnosis needs", "+6598554074" in log)
+    ok("the numbers stay — they are what a diagnosis needs", "+6591234567" in log)
     ok("the chat, the credentials and the recordings never go in",
        not any(n in names for n in ("owner_chat.json", ".env", "oauth.json")))
     access = z.read("contacts-access.json").decode()
@@ -602,6 +602,14 @@ def test_recordings_are_aac_on_a_mac() -> None:
         got = audiofile.write(d / "plain.m4a", 2, rate, 2, pcm)
         eq("and asking for .m4a still keeps the call, as WAV", got and got.name, "plain.wav")
 
+    if audiofile._lame():
+        got = audiofile.write(d / "owner.mp3", 2, rate, 2, pcm)
+        eq("an owner-installed LAME keeps Team calls as MP3", got and got.name, "owner.mp3")
+        if got and got.suffix == ".mp3":
+            channels, r, width, frames = audiofile.read(got)
+            ok("LAME decodes the MP3 it wrote", (channels, r, width) == (2, rate, 2)
+               and abs(len(frames) / (channels * width * r) - 3.0) < 0.1)
+
     def refuse(*a, **k):
         raise _sp.CalledProcessError(1, "afconvert")
     with mock.patch.object(audiofile, "_afconvert", lambda: "/usr/bin/afconvert"), \
@@ -649,7 +657,7 @@ def test_team_only_identity_and_artifacts():
        for k in ('transcription', 'thinking', 'voice', 'language')))
     eq('only Team releases are accepted', [update._own(t) for t in ('team-v1.2.3', 'v1.2.3', 'ai-v1.2.3', 'recorder-v1.2.3')],
        ['v1.2.3', None, None, None])
-    ok('release feed is the private Team repository', '/AgentDuet/agentduet-team/releases' in update.FEED)
+    ok('release feed is the Team repository', '/AgentDuet/agentduet-team/releases' in update.FEED)
     forbidden = []
     for p in pkg.rglob('*'):
         if p.is_file() and '__pycache__' not in p.parts:
