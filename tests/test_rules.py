@@ -394,7 +394,7 @@ def test_logs_can_be_exported() -> None:
     (run / "daemon.log").write_text(
         'GET /api/panel?t=Cm6ShSlph7nVJaPNwbAlbA HTTP/1.1\n'
         'connect with api_key=sk-live-123 and Authorization: Bearer eyJhbGciOi.x.y\n'
-        '{"refresh_token": "rt-abc"} call from +6598554074\n')
+        '{"refresh_token": "rt-abc"} call from +6591234567\n')
     (run / "permissions.json").write_text('{"documents": "granted"}')
     (run / "contacts.json").write_text('{"access": "allowed", "read": 3, "names": {"+65": "Cen"}}')
     (run / "owner_chat.json").write_text('{"secret": "chat"}')
@@ -407,7 +407,7 @@ def test_logs_can_be_exported() -> None:
        and "t=REDACTED" in log, log)
     ok("and anything else shaped like a secret", "sk-live-123" not in log and "eyJhbGciOi" not in log
        and "rt-abc" not in log, log)
-    ok("the numbers stay — they are what a diagnosis needs", "+6598554074" in log)
+    ok("the numbers stay — they are what a diagnosis needs", "+6591234567" in log)
     ok("the chat, the credentials and the recordings never go in",
        not any(n in names for n in ("owner_chat.json", ".env", "oauth.json")))
     access = z.read("contacts-access.json").decode()
@@ -657,7 +657,7 @@ def test_team_only_identity_and_artifacts():
        for k in ('transcription', 'thinking', 'voice', 'language')))
     eq('only Team releases are accepted', [update._own(t) for t in ('team-v1.2.3', 'v1.2.3', 'ai-v1.2.3', 'recorder-v1.2.3')],
        ['v1.2.3', None, None, None])
-    ok('release feed is the private Team repository', '/AgentDuet/agentduet-team/releases' in update.FEED)
+    ok('release feed is the Team repository', '/AgentDuet/agentduet-team/releases' in update.FEED)
     forbidden = []
     for p in pkg.rglob('*'):
         if p.is_file() and '__pycache__' not in p.parts:
