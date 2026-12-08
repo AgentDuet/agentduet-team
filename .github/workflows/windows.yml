@@ -1,8 +1,9 @@
 name: windows
 on:
   push:
-    branches: ["**"]
+    branches: ["**", "!gh-readonly-queue/**"]
   pull_request:
+  merge_group:
   workflow_dispatch:
 permissions:
   contents: read
@@ -14,16 +15,18 @@ jobs:
       run:
         shell: pwsh
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: "8.0.x"
       - name: Install Team backend and build tools
         run: python -m pip install . pyinstaller pip-licenses
-      - name: Python rules and recording tests
+      - name: Python recording and concurrency tests
         run: |
           python -m pip install ".[test]"
           python tests/test_recorder.py
@@ -49,7 +52,7 @@ jobs:
           $version = python -c 'import agentduet_desktop; print(agentduet_desktop.__version__)'
           & 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe' "/DAppVersion=$version" packaging/windows/team.iss
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: agentduet-team-windows-x64
           path: dist-bin/agentduet-team-windows-x64.exe

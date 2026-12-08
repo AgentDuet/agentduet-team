@@ -611,7 +611,7 @@ public sealed partial class MainWindow : Window
         if (api is null) return;
         var reply = await api.Post("/api/about/check", new { });
         SettingsNotice.Text = reply.At("update").Str("note").Length > 0 ? reply.At("update").Str("note") :
-            "No update notice. Private releases may be unavailable without repository access.";
+            "No update notice. If the release feed is unavailable, try again later.";
     }
     private async void Terms_Click(object sender, RoutedEventArgs e)
     {

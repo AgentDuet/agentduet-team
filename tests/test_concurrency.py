@@ -1,4 +1,4 @@
-"""How many calls AgentDuet Team can record at once on this Mac (2026-10-23). Slow: run by hand.
+"""Synthetic concurrent recording check on macOS, Linux and Windows. Slow: run by hand.
 
     PYTHONPATH=src .venv-build/bin/python tests/test_concurrency.py [counts…]   (default 1 10 25 50)
 
@@ -13,15 +13,34 @@ which are the numbers in docs/limits.md. Not measured: the SDK receiving audio (
 as cheap as ours; limits.md doubles for it), and live platform limits.
 
 Needs numpy (the [test] extra) to make and check the tones.
+Windows reports process CPU only and no peak RSS (null / n/a); Unix merge CPU includes children.
 """
 from __future__ import annotations
 
 import asyncio
 import json
 import math
-import resource
 import sys
 import time
+
+try:
+    import resource
+except ImportError:  # Windows has no resource module.
+    resource = None
+
+
+def child_cpu() -> float:
+    if resource is None:
+        return 0.0
+    usage = resource.getrusage(resource.RUSAGE_CHILDREN)
+    return usage.ru_utime + usage.ru_stime
+
+
+def peak_rss_mb() -> float | None:
+    if resource is None:
+        return None
+    peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    return round(peak / (1024 * 1024 if sys.platform == "darwin" else 1024), 1)
 
 # ONLY THE RUN ITSELF IMPORTS THE PACKAGE, in its throwaway instance: importing it reads (and on a
 # fresh machine creates) the default instance, which the parent must never touch.
@@ -118,13 +137,14 @@ def dominant(pcm: np.ndarray) -> float:
 async def main():
     assert carry.SAMPLE_RATE == RATE, "the calls' rate changed; update RATE"
     sm = SM()
-    r0, t0 = resource.getrusage(resource.RUSAGE_SELF), time.monotonic()
+    r0, t0 = time.process_time(), time.monotonic()
     await asyncio.gather(*(carry.handle(sm, Noti(i)) for i in range(N)))
-    r1, t1 = resource.getrusage(resource.RUSAGE_SELF), time.monotonic()
-    c1 = resource.getrusage(resource.RUSAGE_CHILDREN)
+    r1, t1 = time.process_time(), time.monotonic()
+    c1 = child_cpu()
     merge.once(settled=lambda w: True)
-    r2, t2 = resource.getrusage(resource.RUSAGE_SELF), time.monotonic()
-    c2 = resource.getrusage(resource.RUSAGE_CHILDREN)
+    r2, t2 = time.process_time(), time.monotonic()
+    c2 = child_cpu()
+    peak = peak_rss_mb()
 
     kept = sorted(p for p in carry.recordings().iterdir() if audiofile.is_recording(p.name))
     bad = []
@@ -139,13 +159,13 @@ async def main():
         secs = len(a) / rate
         if any(abs(g - w) > 3 for g, w in zip(got, want)) or abs(secs - SECONDS) > 1.5:
             bad.append({"file": p.name, "got": got, "want": want, "seconds": round(secs, 2)})
-    cpu = lambda a, b: (b.ru_utime + b.ru_stime) - (a.ru_utime + a.ru_stime)
     print(json.dumps({
         "calls": N, "seconds": SECONDS,
-        "record_wall": round(t1 - t0, 2), "record_cpu": round(cpu(r0, r1), 2),
-        "record_cpu_pct_of_one_core": round(100 * cpu(r0, r1) / (t1 - t0), 1),
-        "merge_wall": round(t2 - t1, 2), "merge_cpu": round(cpu(r1, r2) + cpu(c1, c2), 2),
-        "peak_rss_mb": round(r2.ru_maxrss / 1024 / 1024, 1),
+        "record_wall": round(t1 - t0, 2), "record_cpu": round(r1 - r0, 2),
+        "record_cpu_pct_of_one_core": round(100 * (r1 - r0) / (t1 - t0), 1),
+        "merge_wall": round(t2 - t1, 2), "merge_cpu": round(r2 - r1 + c2 - c1, 2),
+        "merge_cpu_includes_children": resource is not None,
+        "peak_rss_mb": peak,
         "kept": len(kept), "ext": sorted({p.suffix for p in kept}), "bad": bad,
         "lines": {l["line"]: l["calls"] for l in calls.lines()},
         "example": kept[0].name if kept else "",
@@ -169,9 +189,10 @@ def run_all(counts=(1, 10, 25, 50), seconds=30.0) -> int:
             print(f"  {n:>5}  could not run: {out.stderr[-300:]}")
             failed = 1
             continue
-        ok = r["kept"] == n and not r["bad"]
+        ok = out.returncode == 0 and r["kept"] == n and not r["bad"]
         failed |= not ok
-        print(f"  {n:>5} {r['record_cpu_pct_of_one_core']:>10}% {r['peak_rss_mb']:>8} "
+        peak = r['peak_rss_mb'] if r['peak_rss_mb'] is not None else 'n/a'
+        print(f"  {n:>5} {r['record_cpu_pct_of_one_core']:>10}% {peak:>8} "
               f"{r['merge_wall']:>8}  {r['kept']}/{n} {'ok' if ok else 'WRONG: ' + json.dumps(r['bad'][:2])}")
     return failed
 

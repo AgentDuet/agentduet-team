@@ -26,8 +26,8 @@ pip-licenses --with-license-file --no-license-path --with-notice-file --format=p
 & 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe' packaging/windows/team.iss
 ```
 
-The Windows workflow performs the same build and uploads an artifact to this private
-repository. It never publishes to a public package feed. For release, review the workflow
+The Windows workflow performs the same build and uploads an artifact to this
+repository. For release, review the workflow
 run and installer on a clean Windows machine before creating a `team-v...` release. Then use
 `attach-windows-release` with that verified run ID and tag; do not rebuild a release artifact.
 
