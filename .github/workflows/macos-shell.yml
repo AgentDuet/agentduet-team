@@ -11,7 +11,7 @@ jobs:
   shell:
     runs-on: macos-26
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Build Team shell
         run: swift build --package-path macos -c release -Xswiftc -warnings-as-errors -Xswiftc -DTEAM --product AgentDuetShell
       - name: Assemble Team bundle

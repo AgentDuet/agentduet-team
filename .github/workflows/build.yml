@@ -25,9 +25,9 @@ jobs:
       APP_NAME: AgentDuet Team
       ARTIFACT: agentduet-team
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"      # the floor the SDK requires
 
@@ -190,7 +190,7 @@ jobs:
           xcrun stapler validate "$DMG"
           spctl -a -t open --context context:primary-signature -vv "$DMG"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: runner.os == 'macOS'
         with:
           name: ${{ env.ARTIFACT }}-${{ matrix.name }}
