@@ -2,18 +2,17 @@
 
 Standalone macOS app for recording company calls. Team carries calls between humans and
 records both sides; it contains no ASR, transcription, model runtime, assistant, or AI tools.
-The sibling `../agentduet-desktop` checkout is reference only. Never modify it from this project.
 
 ## Identity and architecture
 
-- Private repository: `AgentDuet/agentduet-team`. Preserve its Git history and origin.
+- Repository: `AgentDuet/agentduet-team` (public).
 - Only edition: `team`. `edition.py` defines the identity and the AI denylist used by tests
   and the bundle audit. Those modules, libraries and assets must stay absent.
 - Instance: `~/.agentduet-team`, or an explicit `AGENTDUET_HOME` override.
 - App and login-item identity: `com.b3networks.agentduet-team`.
 - Loopback port: `0` (OS-selected). The shell reads `run/site-url`; never assume port 8899.
-- Releases use `team-v...` and the Team repository. A private release feed may be unavailable
-  to an unauthenticated install; recording must continue normally.
+- Releases use `team-v...` and the Team repository. If the release feed is unreachable,
+  recording must continue normally.
 - `src/agentduet_desktop/` retains its internal Python package name to avoid gratuitous churn.
   The command installed by Python is `agentduet-team`; the bundled daemon executable retains
   `agentduet-desktop` as the shell's internal launch protocol.
@@ -66,6 +65,5 @@ floor, and signs/notarizes when the required secrets are configured. Verify the 
 creating a `team-v...` release. Attach that verified run, never a rebuild. Check Gatekeeper on
 the app and the stapled ticket on the DMG. Do not infer either from a version string.
 
-Commits require DCO sign-off (`git commit -s`). This initial import is one commit after pruning
-and checks. Show the deletion inventory before the first push; push nothing without the
-owner's explicit approval. Later changes use reviewed pull requests.
+Commits require DCO sign-off (`git commit -s`). Changes go through pull requests under the
+AgentDuet policy ([CONTRIBUTING.md](CONTRIBUTING.md)).
