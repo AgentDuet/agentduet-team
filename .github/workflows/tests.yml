@@ -1,8 +1,12 @@
 name: tests
 on:
   push:
-    branches: ["**"]
+    # Not the merge queue's branches: merge_group tests them, and a push run there would share
+    # the concurrency group below and cancel the merge_group run (agentduet-desktop #43).
+    branches: ["**", "!gh-readonly-queue/**"]
   pull_request:
+  # `tests` is a required check, so the merge queue waits for it.
+  merge_group:
 permissions:
   contents: read
 concurrency:
@@ -13,8 +17,10 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false  # nothing after checkout uses git; keeps the token off disk
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - run: pip install '.[test]'

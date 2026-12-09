@@ -1,7 +1,8 @@
 name: macos-shell
 on:
   push:
-    branches: ["**"]
+    # Not the merge queue's branches: the pull request already built these changes.
+    branches: ["**", "!gh-readonly-queue/**"]
     paths: ["macos/**", "packaging/**", ".github/workflows/macos-shell.yml"]
   pull_request:
     paths: ["macos/**", "packaging/**", ".github/workflows/macos-shell.yml"]
@@ -11,7 +12,9 @@ jobs:
   shell:
     runs-on: macos-26
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false  # nothing after checkout uses git; keeps the token off disk
       - name: Build Team shell
         run: swift build --package-path macos -c release -Xswiftc -warnings-as-errors -Xswiftc -DTEAM --product AgentDuetShell
       - name: Assemble Team bundle
