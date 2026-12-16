@@ -85,7 +85,7 @@ import Foundation
     var shown: [JSON] {
         let q = search.trimmingCharacters(in: .whitespaces).lowercased()
         guard !q.isEmpty else { return people }
-        // A NUMBER AS PEOPLE TYPE IT — "202 555 0102" finds +12025550102 — so digits match digits.
+        // A NUMBER AS PEOPLE TYPE IT — "202 555 0101" finds +12025550101 — so digits match digits.
         let digits = q.filter(\.isNumber)
         return people.filter {
             $0.str("who").lowercased().contains(q) || $0.str("display").lowercased().contains(q)
