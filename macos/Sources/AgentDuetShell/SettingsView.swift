@@ -8,7 +8,7 @@ import UniformTypeIdentifiers
 struct SettingsView: View {
     @ObservedObject var model: SettingsModel
 
-    // SYSTEM SETTINGS' LAYOUT (Stanley, 2026-09-30): the sidebar a rounded box of its own, inset and
+    // SYSTEM SETTINGS' LAYOUT (2026-09-30): the sidebar a rounded box of its own, inset and
     // running top to bottom; the pane's title at the top with even space above and below, and Done
     // beside it; ONE background behind the title and the form — no band for a title bar.
     var body: some View {
@@ -117,7 +117,7 @@ private struct AccountPane: View {
     var body: some View {
         Form {
             Section {
-                // THE VALUE AND AN EDIT BUTTON (Stanley, 2026-09-30): an inline field looked like
+                // THE VALUE AND AN EDIT BUTTON (2026-09-30): an inline field looked like
                 // plain text, with nothing to say it could be changed.
                 LabeledContent("Name") {
                     HStack {
@@ -125,7 +125,7 @@ private struct AccountPane: View {
                         Button("Edit…") { editingName.value = true }
                     }
                 }
-                // LEARNED, NOT TYPED (Stanley, 2026-09-29): the number is mined from the first
+                // LEARNED, NOT TYPED (2026-09-29): the number is mined from the first
                 // call, so it is shown here and not edited — and until then there is no row.
                 if Edition.calls && !model.yourNumber.isEmpty {
                     LabeledContent("Your number") {
@@ -263,7 +263,7 @@ private struct CallsPane: View {
     var body: some View {
         Form {
             Section {
-                // NO SWITCH FOR RECORDING (Stanley, 2026-10-03): AgentDuet is meaningless without
+                // NO SWITCH FOR RECORDING (2026-10-03): AgentDuet is meaningless without
                 // the recordings, and the switch never reached a carried call anyway.
                 // THE FOLDER'S NAME, NOT ITS PATH, as Safari's download folder does: a path is as
                 // long as the owner made it and a row is not. The full path is on hover.

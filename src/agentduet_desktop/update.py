@@ -93,7 +93,7 @@ TIMEOUT = 10
 #: `v1.0.0-beta` did not parse at all — and an unparseable tag is never announced, by design.
 #: Cutting a release named that way would therefore have been invisible to every installed app,
 #: silently, which is the failure shape this file exists to avoid. PEP 440 treats a bare `1.0b`
-#: as `1.0b0`, so defaulting to 0 is also the more correct reading. Asked by Stanley on
+#: as `1.0b0`, so defaulting to 0 is also the more correct reading. Asked by a tester on
 #: 2026-09-10, considering a `b1` or a `1.0.0`.
 #:
 #: STILL UNPARSEABLE, deliberately: `v1.0` (a version needs three components here) and
@@ -150,7 +150,7 @@ def state() -> dict:
     so the row an install writes while running a13 ("Version 0.1.0a14 is available") is still
     sitting there after the owner installs a14. Nothing re-read it against the running version,
     so the app went on advertising the version it had just become, until the next check up to
-    six hours later. Reported by Cen on 2026-09-10, on a14.
+    six hours later. Reported by a tester on 2026-09-10, on a14.
     """
     try:
         row = json.loads(CACHE.read_text())

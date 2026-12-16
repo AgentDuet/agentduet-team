@@ -32,7 +32,7 @@ import time
 logger = logging.getLogger("secretary")
 
 #: How long a call rings in the app before it passes through. 10 s, from 20 on 2026-09-25 after
-#: the first real ring-out: Stanley found 20 too long to wait before the call moved on to his phone.
+#: the first real ring-out: 20 s proved too long to wait before the call moved on to the owner's phone.
 RING_SECONDS = 10
 
 #: Mic chunks buffered between the page and the call. At ~20 ms a chunk this is about four

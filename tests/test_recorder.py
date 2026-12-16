@@ -30,12 +30,12 @@ from agentduet_desktop import edition  # noqa: E402  (the list of what to delete
 #: the frozen HTML pages reach on the team path; an AI route here would be a bug in the list.
 ROUTES = [
     ("/api/state", None), ("/api/panel", None), ("/api/threads", None),
-    ("/api/threads?open=%2B6590000000", None),
+    ("/api/threads?open=%2B12025550101", None),
     ("/api/setup/current", None), ("/api/permissions", None), ("/api/about", None),
     ("/api/ui", None), ("/api/install", None), ("/api/connector/signin", None),
     ("/api/setup/setting", {"field": "name", "value": "Pat"}),
-    ("/api/seen", {"who": "+6590000000"}),
-    ("/api/name", {"who": "+6590000000", "name": "Sam"}),
+    ("/api/seen", {"who": "+12025550101"}),
+    ("/api/name", {"who": "+12025550101", "name": "Sam"}),
     ("/app.css", None), ("/logo.png", None),
 ]
 
@@ -114,7 +114,7 @@ import _absent, wave
 from agentduet_desktop import calls, carry, merge
 carry.legs().mkdir(parents=True, exist_ok=True)
 stem = "20261003T100000-cR"
-calls.record("cR", "+6591234567", "carried", outgoing=True, started=1759456800.0)
+calls.record("cR", "+12025550101", "carried", outgoing=True, started=1759456800.0)
 for leg, start in (("caller", "100.0"), ("callee", "100.5")):
     w = carry.legs() / f"{stem}-{leg}.wav"
     with wave.open(str(w), "wb") as f:
@@ -135,7 +135,7 @@ assert channels == 2, channels
 assert abs(len(frames) / 4 / rate - 1.5) < 0.05, len(frames) / 4 / rate
 text = carry.merged_txt(stem).read_text()
 head, body = carry.split_txt(text)
-assert head.startswith("Call: +6591234567") and "Direction: outgoing" in head, text
+assert head.startswith("Call: +12025550101") and "Direction: outgoing" in head, text
 assert "Length: 0:02" in head and f"Recording: {out.name}" in head, text
 assert body == "", "a transcript appeared in the team: " + body
 assert not list(carry.recordings().glob(".*.part")), "a half-written file was left"

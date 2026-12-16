@@ -133,7 +133,7 @@ def pick_folder(start: str = "") -> str:
         # ("Expected expression... but found unknown token. (-2741)"), osascript exited 1, and
         # the non-zero branch below read that as the owner cancelling. The Browse button in the
         # wizard and in Settings therefore did nothing at all, silently, and said nothing.
-        # Reported by Stanley 2026-09-09.
+        # Reported 2026-09-09.
         script = ('POSIX path of (choose folder with prompt "Where should recordings go?" '
                   f'default location POSIX file {_applescript_string(start)})')
         cmd = ["osascript", "-e", script]

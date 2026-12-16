@@ -16,7 +16,7 @@ other credential in this package. That is not only the read-at-use-time rule: th
 environment is an internal hostname, this repository is public, and a default would put it in the
 source.
 
-CONTRACT NOTES worth not re-deriving (wss-edge#52, as shipped 2026-08-25):
+CONTRACT NOTES worth not re-deriving (OAuth server contract, as shipped 2026-08-25):
 
 - **PKCE S256 only.** `plain` is rejected. There is no client secret — a desktop binary cannot
   hold one.
@@ -32,9 +32,9 @@ CONTRACT NOTES worth not re-deriving (wss-edge#52, as shipped 2026-08-25):
   before every connect.
 - **`invalid_grant` on refresh means signed out.** Not retryable. Clear the store and show the
   sign-in screen.
-- **dduet only (2026-10-23).** The owner signs in with their dduet account, which wss-edge
-  federates to Nexus; there is no other provider to choose, so there is one button. wss-edge
-  keys the account on `(provider, sub)`, not on email, so the token response's `email` is a
+- **dduet only (2026-10-23).** The owner signs in with their dduet account, federated by the
+  auth server (`PROVIDER`); there is no other provider to choose, so there is one button. The
+  server keys the account on `(provider, sub)`, not on email, so the token response's `email` is a
   display copy and **may be absent** for a dduet account. Show `account_label()`, never key on
   it. A Google sign-in is a different account upstream, with its own connectors.
   **No user-facing text names dduet**: the login page is being rebranded AgentDuet, so the
@@ -285,7 +285,7 @@ def open_consent(url: str) -> bool:
     this daemon (`/callback`), and the daemon does not care which browser completes it. That is
     the whole reason loopback redirect exists for native apps.
 
-    Reported by Stanley on 2026-09-10 — "why doesn't the app open an external browser? I've
+    Reported by a tester on 2026-09-10 — "why doesn't the app open an external browser? I've
     already logged in on the main browser."
     """
     import webbrowser

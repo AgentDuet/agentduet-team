@@ -17,7 +17,7 @@ THE NUMBER IS LEARNED FROM CALLS ONLY — AND DDUET HAS NO NUMBER AT ALL
 The SDK never tells a client which numbers its connector holds, and there is no lookup to ask.
 A number can therefore only be observed on an inbound event — but only a CALL carries one:
 `subscriber` on a call is the line it runs on, whereas on a DDUET message `subscriber` is the
-CONNECTOR UUID (see the SDK's dduet_echo_bot). DDUET is Nexus web chat; its participants are
+CONNECTOR UUID (see the SDK's dduet_echo_bot). DDUET is business-account chat; its participants are
 identified by email and no phone number exists in the conversation.
 
 So: no number until a real call arrives on a DID attached to this connector. `set_number` enforces
@@ -70,7 +70,7 @@ def set_voice(on: bool) -> None:
 _E164 = re.compile(r"^\+?[0-9][0-9 ()-]{5,}$")
 
 #: E.164 allows at most 15 digits. THE BOUND IS THE POINT, and its absence is what let a
-#: WhatsApp `phone_number_id` — `1151661421362480`, sixteen digits — be displayed as the line
+#: WhatsApp `phone_number_id` — `1000000000000001`, sixteen digits — be displayed as the line
 #: to ring. The character class above rejects a uuid, which is what it was written for, and a
 #: long numeric identifier walks straight past it. Seven at the floor: shorter than any DID this
 #: product will ever answer on.
@@ -141,7 +141,7 @@ def load_number(sessions_file) -> None:
             # the BA's `phone_number_id` and DDUET's is the connector uuid.
             #
             # It showed: after the first real WhatsApp message the header offered
-            # `1151661421362480` as the line's number — sixteen digits of Meta identifier
+            # `1000000000000001` as the line's number — sixteen digits of Meta identifier
             # presented as a number to ring. Keep trying the older rows, since one unusable
             # subscriber does not mean a call never happened.
             set_number(entry["subscriber"])

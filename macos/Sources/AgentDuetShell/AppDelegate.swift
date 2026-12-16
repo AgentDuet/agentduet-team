@@ -16,7 +16,7 @@ import WebKit
 /// design asks for. The cost is that the WKWebView covers the whole titlebar area and swallows
 /// every mouse event in it, so the window could not be DRAGGED and did not respond to a
 /// double-click. Both are things every other Mac app does, and their absence reads as the
-/// window being broken rather than as a missing feature. Reported by Stanley 2026-09-18.
+/// window being broken rather than as a missing feature. Reported 2026-09-18.
 ///
 /// The fix is a transparent view sitting ABOVE the web view across that strip, doing the two
 /// things AppKit would have done if the titlebar were not covered.

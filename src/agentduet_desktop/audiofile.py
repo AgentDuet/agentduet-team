@@ -1,6 +1,6 @@
 """The format of the recording the owner keeps: AAC in `.m4a` on a Mac, WAV elsewhere.
 
-WHY (Stanley, 2026-10-16). The merge was 24 kHz stereo 16-bit WAV: 5.8 MB a minute, so ten
+WHY (2026-10-16). The merge was 24 kHz stereo 16-bit WAV: 5.8 MB a minute, so ten
 three-minute calls a day came to about 60 GB a year. AAC at `BITRATE` is about 0.36 MB a minute.
 `.m4a` is what an iPhone's own call recording and Voice Memos save, plays in Quick Look,
 QuickTime, iPhone and Windows, and Apple's encoder ships with macOS (`afconvert`), so nothing is

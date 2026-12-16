@@ -275,7 +275,7 @@ def run_with_window(start_daemon, want_window: bool = True,
             # read out on the phone, an address, the assistant's answer. None of it could be
             # copied, and there is no other route to it. app.css already draws the line in the
             # right place — chrome that is furniture stays unselectable, so dragging across the
-            # sidebar still does not highlight the navigation. Reported by Stanley 2026-09-09.
+            # sidebar still does not highlight the navigation. Reported 2026-09-09.
             win = webview.create_window(TITLE, url, width=1360, height=900,
                                         min_size=(900, 600), text_select=True)
             # ON `shown`, NOT BEFORE `start()`: the handle does not exist until the window is

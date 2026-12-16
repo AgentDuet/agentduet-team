@@ -38,7 +38,7 @@
    It came from Google Fonts, and the failure mode is LOUD rather than graceful: with no font
    the ligature NAME renders as literal text. After a reboot — the app starting before the
    network is up — the sidebar read "smart_toy Personal Assistant" and the titlebar
-   "settings Settings". Reported by Stanley 2026-09-13; it had been on the checklist since
+   "settings Settings". Reported 2026-09-13; it had been on the checklist since
    2026-09-08 as a known offline gap, and a reboot is what finally triggered it.
 
    22 KB, because it is SUBSET to the fifteen icons these pages actually use — the full variable

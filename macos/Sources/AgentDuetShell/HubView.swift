@@ -22,12 +22,12 @@ struct HubView: View {
         // lives only while this window does — closing it stops playback — so this is enough.)
         .onAppear { model.player.setBlocked(phone.busy) }
         .onChange(of: phone.busy) { model.player.setBlocked($0) }
-        // CONTACTS' LOOK, AGENTDUET'S CONTROLS (Stanley, 2026-09-29): whether you can be heard,
+        // CONTACTS' LOOK, AGENTDUET'S CONTROLS (2026-09-29): whether you can be heard,
         // answering here, and Settings.
         // TWO CONTROLS, EACH IN ITS OWN PILL, as Contacts groups its toolbar: answering here
         // (with whether you can be heard), and Settings. Side by side in one group they crowded.
         .toolbar {
-            // THE CONNECTION, IN THE TITLE BAR beside the name (Stanley, 2026-09-29): whether
+            // THE CONNECTION, IN THE TITLE BAR beside the name (2026-09-29): whether
             // anything can reach you, and the way to change it — Settings at Account.
             // The window's own title is hidden (HubWindow), so the name and the status read in
             // order: "AgentDuet ● Connected".
@@ -174,11 +174,11 @@ private struct PeopleList: View {
     @ObservedObject var model: HubModel
     @ObservedObject var phone: PhoneModel
 
-    /// THE ASSISTANT AND THE SEARCH STAY; ONLY THE PEOPLE SCROLL (Stanley, 2026-09-30). The search
+    /// THE ASSISTANT AND THE SEARCH STAY; ONLY THE PEOPLE SCROLL (2026-09-30). The search
     /// sits where the separator was — the assistant's row is set apart enough by its own look.
     var body: some View {
         VStack(spacing: 6) {
-            // AGENTDUET TEAM: THE EMPLOYEES FIRST (Stanley, 2026-10-23), each opening their own
+            // AGENTDUET TEAM: THE EMPLOYEES FIRST (2026-10-23), each opening their own
             // callers. The list of people below is then that one line's.
             if true && model.line == nil {
                 LineList(model: model, row: row)
@@ -628,7 +628,7 @@ private struct Balloon: View {
                 .padding(.horizontal, 12).padding(.vertical, 7)
                 .foregroundStyle(held ? Color.secondary : Color.primary)
                 .background(RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    // ONE GREY FOR BOTH SIDES (Stanley, 2026-09-29): blue for yours drew the eye to
+                    // ONE GREY FOR BOTH SIDES (2026-09-29): blue for yours drew the eye to
                     // the half you already know. Left and right say whose it is.
                     .fill(held ? Color.gray.opacity(0.15) : Color(nsColor: .quaternaryLabelColor)))
             if !caption.isEmpty {
@@ -646,7 +646,7 @@ private struct Balloon: View {
 /// The one thing about a person here the owner can change: the name.
 /// Empty removes the typed name, so the Contacts name — or the number — shows again.
 /// Rename — and, for someone Contacts has no card for, add them there under that name
-/// (Stanley, 2026-09-30): one sheet, the cursor already in the name. Someone already in Contacts
+/// (2026-09-30): one sheet, the cursor already in the name. Someone already in Contacts
 /// is renamed in the hub only; their real card is edited in Contacts, through Open in Contacts.
 private struct RenameSheet: View {
     @ObservedObject var model: HubModel

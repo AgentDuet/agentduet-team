@@ -55,7 +55,7 @@ def name() -> str:
 def os_full_name() -> str:
     """The account's full name as the operating system has it, or "". A SUGGESTION ONLY.
 
-    Setup prefills its name field with it (Stanley, 2026-09-29), so a new owner has their name
+    Setup prefills its name field with it (2026-09-29), so a new owner has their name
     set with one click: it primes speech recognition, and the briefs and the assistant use it.
     On a Mac it is the user record's full name, which the App Store sandbox can read too; on
     Windows the account's display name. Never saved by itself — only what the owner confirms.
@@ -175,7 +175,7 @@ def messages() -> str:
     call path had been through the two-product split and the message path never had, so
     `on_incoming_message` went to `brain.handle_query` unconditionally — not a decision anyone
     made, just what was there before. (Found 2026-08-28, on the first real DDUET conversation:
-    settings said carry, and the agent replied "Stanley is currently unavailable" as Stanley.)
+    settings said carry, and the agent replied "Alex is currently unavailable" as Alex.)
     """
     first = _first_line(_strip_guidance(_sections().get("Messages", ""))).strip().lower()
     return MESSAGES_ANSWER if first.startswith(MESSAGES_ANSWER) else MESSAGES_CARRY
@@ -190,7 +190,7 @@ def language() -> str:
     the same file pinned to English came back correctly. A wrong guess does not fail loudly, it
     produces a fluent transcript of the wrong language — which is worse than no transcript.
 
-    REVERSED 2026-09-09, Stanley's call: the TEMPLATE now seeds `en`, so a fresh install pins
+    REVERSED 2026-09-09: the TEMPLATE now seeds `en`, so a fresh install pins
     English rather than guessing. Empty still means guess and is still respected — this is a
     change to what a new instance starts with, not to what the code does with a blank.
 
@@ -294,7 +294,7 @@ def _recordings_dir() -> pathlib.Path:
         return default
 
 
-#: ANSWERING IN THE APP IS QUARANTINED (Stanley, 2026-09-30, from the meeting): the use case is
+#: ANSWERING IN THE APP IS QUARANTINED (2026-09-30): the use case is
 #: streamlined to MOBILE MITM — every call is carried through to the owner's mobile, and the app
 #: sits in the middle, recording both sides. Nobody talks into the Mac. So a call never rings in
 #: the app, the switch is hidden on every UI, and the Mac app no longer holds the microphone
@@ -396,7 +396,7 @@ def is_own_number(value: str) -> bool:
     right default: an unset setting must never make the first caller the owner.
 
     NORMALISED, because the two sides are written differently and neither is wrong. Meta hands
-    us a bare `wa_id` (`6591234567`); a person writing E.164 in settings types `+65 9123 4567`.
+    us a bare `wa_id` (`12025550101`); a person writing E.164 in settings types `+1 202 555 0101`.
     So both are reduced to digits.
 
     A COUNTRY CODE MAY BE PRESENT ON ONE SIDE ONLY. `wa_id` always carries it, and someone may

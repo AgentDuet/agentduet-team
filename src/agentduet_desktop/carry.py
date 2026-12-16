@@ -89,7 +89,7 @@ def stem_of(name: str) -> str:
     return base
 
 
-#: AGENTDUET TEAM'S KEPT NAME (2026-10-23): `2026-10-23_1405_6591234567_to_6567891234_3m12s_<id>`.
+#: AGENTDUET TEAM'S KEPT NAME (2026-10-23): `2026-10-23_1405_12025550101_to_12025550102_3m12s_<id>`.
 #: Date, time, from, to, length and call id, digits only, so the folder reads without the app.
 _TEAM_STEM = re.compile(r"^\d{4}-\d{2}-\d{2}_\d{4}_.*_(?P<id>[^_]+)$")
 
@@ -336,7 +336,7 @@ async def _record_leg(party, stamp: str, call_id: str, leg: str, live_leg=None) 
     # while the file was created under its final name the transcriber would pick it up MID-CALL,
     # write a `.txt` for the few seconds captured so far, and the merge — which waits only for
     # every leg to have a transcript — would then produce the finished recording from partial
-    # audio and mark it done. Stanley's 15:22 call came out as 10.5 seconds of a 24-second
+    # audio and mark it done. A 15:22 test call came out as 10.5 seconds of a 24-second
     # conversation, with both legs intact on disk beside it.
     #
     # The race was always there and today made it near-certain: whisper.cpp is twelve times
@@ -463,7 +463,7 @@ async def handle(sm, noti) -> None:
                     "value", "?")
     # "from +65…" or "to +65…", so every line below reads correctly in either
     # direction. The format strings must NOT also say "from" — that produced
-    # "call c1 from from +6591234567".
+    # "call c1 from from +12025550101".
     who = f"{'to' if outgoing else 'from'} {other}"
     # THIS SIDE'S NUMBER: the one dialled on a call in, the one dialling on a call out. On a trunk
     # it is the employee's, which is how one install tells their calls apart (2026-10-23).
@@ -494,8 +494,8 @@ async def handle(sm, noti) -> None:
         # SAY WHY, because the reasons are not equivalent and the event was discarded. The SDK
         # SYNTHESISES a terminated event when its own transport dies — `reason:
         # "transport_closed"` — so a network blip on our side is delivered here exactly like the
-        # far end hanging up, and we stop recording a call that is still in progress. Stanley's
-        # calls stop at ~22s with both legs ending mid-speech at full volume, which is what that
+        # far end hanging up, and we stop recording a call that is still in progress. Those
+        # calls stopped at ~22s with both legs ending mid-speech at full volume, which is what that
         # looks like. Until this line the log could not tell the two apart.
         why = ""
         for attr in ("reason", "code", "type"):
@@ -514,7 +514,7 @@ async def handle(sm, noti) -> None:
     # through to the ordinary pass-through below, so turning this on can never cost a call that
     # would otherwise have reached the destination.
     from . import owner as _owner          # at use time, like every setting read here
-    # THE SWITCH IS THE OWNER'S INTENT; whether they can be HEARD is separate (Stanley,
+    # THE SWITCH IS THE OWNER'S INTENT; whether they can be HEARD is separate (
     # 2026-09-29). With the lid closed on the built-in microphone, no microphone, or access off,
     # the call passes through to their phone as if the switch were off — a window that cannot hear
     # them must not answer — and the switch stays as they set it.

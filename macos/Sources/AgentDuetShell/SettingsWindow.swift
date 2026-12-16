@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// Settings: a SHEET on the hub's window (Stanley, 2026-09-29), so it is part of that window
+/// Settings: a SHEET on the hub's window (2026-09-29), so it is part of that window
 /// rather than a second one in Cmd-Tab. Cmd-comma, the menu bar menu and the hub's gear open it;
 /// Done or Esc closes it. Only while setup is still due, with no hub yet, is it a window of its
 /// own.
@@ -16,7 +16,7 @@ import SwiftUI
 
     var nsWindow: NSWindow? { window }
 
-    /// Over `parent` as a SHEET when there is one — the hub (Stanley, 2026-09-29: Settings is part
+    /// Over `parent` as a SHEET when there is one — the hub (2026-09-29: Settings is part
     /// of the hub's window, not a second window in Cmd-Tab) — else a window of its own.
     func show(api: DaemonAPI, host: SettingsHost, section: SettingsModel.Section?, over parent: NSWindow?) {
         // THE DAEMON MAY HAVE MOVED (a restart keeps the port and token, but a new launch may

@@ -1,6 +1,6 @@
 """The macOS permissions setup asks for, one at a time — and the Documents folder they unlock.
 
-WHY DOCUMENTS (Stanley, 2026-09-25). Recordings and their transcripts are documents the owner
+WHY DOCUMENTS (2026-09-25). Recordings and their transcripts are documents the owner
 opens, so on a Mac they belong in `~/Documents/AgentDuet`, not in a hidden `~/.agentduet-team`.
 
 THE TRAP IN THAT, and the reason this module exists: iCloud "Desktop & Documents" sync is on for

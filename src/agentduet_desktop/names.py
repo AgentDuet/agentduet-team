@@ -32,7 +32,7 @@ CONTACTS = paths.RUN / "contacts.json"
 #: Written here: the identities the shell should look up.
 WANTED = paths.RUN / "contacts-wanted.json"
 
-#: A phone number as a caller or a WhatsApp sender arrives: "+6591234567" or "6591234567".
+#: A phone number as a caller or a WhatsApp sender arrives: "+12025550101" or "12025550101".
 #: Account uids (DDUET) never match, so they are never sent to be looked up.
 _NUMBER = re.compile(r"^\+?\d{6,15}$")
 

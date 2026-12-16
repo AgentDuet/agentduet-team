@@ -11,7 +11,7 @@ import Foundation
 ///
 /// ECHO CANCELLATION is the audio engine's voice processing — what the browser's
 /// `echoCancellation` gave the page — so the caller does not hear themselves from the speaker.
-/// ANSWERING IN THE APP IS QUARANTINED (Stanley, 2026-09-30): the use case is mobile MITM — every
+/// ANSWERING IN THE APP IS QUARANTINED (2026-09-30): the use case is mobile MITM — every
 /// call is carried through to the owner's mobile and recorded in the middle; nobody talks into the
 /// Mac. Mirrors `owner.ANSWER_HERE_QUARANTINED` in the daemon.
 ///

@@ -161,13 +161,13 @@ def test_the_line_is_a_number() -> None:
 
     # E.164 CAPS AT 15 DIGITS, and the absence of that bound is the whole bug: the pattern was
     # written to reject a uuid (it does) and a long numeric identifier walked past it. After the
-    # first real WhatsApp message the header offered `1151661421362480` — a Meta
-    # `phone_number_id`, sixteen digits — as the Power Mobile Line.
-    for value, want in [("1151661421362480", False),          # WhatsApp phone_number_id
-                        ("bb27e3d4-6df2-4af8-8e2b-ca8d2cda4cba", False),   # a DDUET connector
+    # first real WhatsApp message the header offered `1000000000000001` — a Meta
+    # `phone_number_id`, sixteen digits — as the Example Mobile Line.
+    for value, want in [("1000000000000001", False),          # WhatsApp phone_number_id
+                        ("00000000-0000-4000-8000-000000000001", False),   # a DDUET connector
                         ("123456", False),                     # too short for any DID
-                        ("+6562796918", True), ("6562796918", True),
-                        ("+65 6279 6918", True), ("+1 (555) 010-9999", True)]:
+                        ("+12025550106", True), ("12025550106", True),
+                        ("+1 202 555 0106", True), ("+1 (555) 010-9999", True)]:
         eq(f"{value!r:40} is a number", status._looks_like_a_number(value), want)
 
     # AND THE RECOVERY PATH GOES THROUGH THE CHECK. It assigned _state["number"] directly while
@@ -177,18 +177,18 @@ def test_the_line_is_a_number() -> None:
     status.NUMBER_FILE = tmp / "channel-number"
     sessions = tmp / "sessions.json"
     sessions.write_text(_json.dumps(
-        {"wa": {"subscriber": "1151661421362480", "last_seen": "2026-09-07"}}))
+        {"wa": {"subscriber": "1000000000000001", "last_seen": "2026-09-07"}}))
     status._state["number"] = ""
     status.load_number(sessions)
     eq("a WhatsApp subscriber alone leaves the line unknown", status._state["number"], "")
     # An older row holding a real DID is still recovered — one unusable subscriber does not mean
     # no call ever happened.
     sessions.write_text(_json.dumps(
-        {"wa": {"subscriber": "1151661421362480", "last_seen": "2026-09-07"},
-         "call": {"subscriber": "+6562796918", "last_seen": "2026-09-06"}}))
+        {"wa": {"subscriber": "1000000000000001", "last_seen": "2026-09-07"},
+         "call": {"subscriber": "+12025550106", "last_seen": "2026-09-06"}}))
     status._state["number"] = ""
     status.load_number(sessions)
-    eq("but a real DID in an older row is", status._state["number"], "+6562796918")
+    eq("but a real DID in an older row is", status._state["number"], "+12025550106")
 
 def test_sign_in_uses_the_owners_own_browser() -> None:
     """In the app's own window, consent belongs in the system browser."""
@@ -248,7 +248,7 @@ def test_a_daemon_does_not_mistake_itself_for_a_predecessor() -> None:
 
     # THE SHELL MUST BE ABLE TO SAY WHY. The exit above prints its reason on stdout and never
     # reaches daemon.log, so discarding that output left the dialog tailing the PREVIOUS
-    # session — healthy 200s under the words "did not start", which is what Stanley was shown.
+    # session — healthy 200s under the words "did not start", which is what a tester was shown.
     swift = (pathlib.Path(__file__).parent.parent / "macos" / "Sources" / "AgentDuetShell"
              / "Daemon.swift").read_text()
     ok("the daemon's own output is kept, not sent to /dev/null",
@@ -394,9 +394,9 @@ def test_logs_can_be_exported() -> None:
     (run / "daemon.log").write_text(
         'GET /api/panel?t=Cm6ShSlph7nVJaPNwbAlbA HTTP/1.1\n'
         'connect with api_key=sk-live-123 and Authorization: Bearer eyJhbGciOi.x.y\n'
-        '{"refresh_token": "rt-abc"} call from +6591234567\n')
+        '{"refresh_token": "rt-abc"} call from +12025550102\n')
     (run / "permissions.json").write_text('{"documents": "granted"}')
-    (run / "contacts.json").write_text('{"access": "allowed", "read": 3, "names": {"+65": "Cen"}}')
+    (run / "contacts.json").write_text('{"access": "allowed", "read": 3, "names": {"+1": "Mira"}}')
     (run / "owner_chat.json").write_text('{"secret": "chat"}')
     (TMP / ".env").write_text("AGENTDUET_API_KEY=sk-live-123")
     with mock.patch.object(paths, "RUN", run):
@@ -407,11 +407,11 @@ def test_logs_can_be_exported() -> None:
        and "t=REDACTED" in log, log)
     ok("and anything else shaped like a secret", "sk-live-123" not in log and "eyJhbGciOi" not in log
        and "rt-abc" not in log, log)
-    ok("the numbers stay — they are what a diagnosis needs", "+6591234567" in log)
+    ok("the numbers stay — they are what a diagnosis needs", "+12025550102" in log)
     ok("the chat, the credentials and the recordings never go in",
        not any(n in names for n in ("owner_chat.json", ".env", "oauth.json")))
     access = z.read("contacts-access.json").decode()
-    ok("Contacts: whether access was given, never the names", "allowed" in access and "Cen" not in access)
+    ok("Contacts: whether access was given, never the names", "allowed" in access and "Mira" not in access)
     ok("it says which build it came from", "about.json" in names and "README.txt" in names)
     root = pathlib.Path(__file__).parent.parent
     app = (root / "macos/Sources/AgentDuetShell/AppDelegate.swift").read_text()
@@ -431,12 +431,12 @@ def test_calls_index() -> None:
     log, db = d / "calls.jsonl", d / "calls.db"
     with _m.patch.object(_c, "LOG", log), _m.patch.object(_c, "DB", db), \
          _m.patch.object(_c.paths, "RUN", d):
-        _c.record("c1", "+6590000001", "carried", recordings=["a.wav"], outgoing=True)
+        _c.record("c1", "+12025550101", "carried", recordings=["a.wav"], outgoing=True)
         eq("a call is in the file and the index", (log.read_text().count("\n"), _c.get("c1")["caller"]),
-           (1, "+6590000001"))
+           (1, "+12025550101"))
         # AN OLDER BUILD appends to the file and knows nothing of the index.
         with log.open("a") as f:
-            f.write(_json.dumps({"at": "2026-01-01T09:00:00", "call_id": "old", "caller": "+6590000002",
+            f.write(_json.dumps({"at": "2026-01-01T09:00:00", "call_id": "old", "caller": "+12025550102",
                                  "mode": "carried", "outgoing": False, "recordings": [], "note": "",
                                  "started": ""}) + "\n")
         ok("a line another build appended is read next time", _c.get("old") is not None)
@@ -444,22 +444,22 @@ def test_calls_index() -> None:
         with log.open("a") as f:
             for i in range(300):
                 f.write(_json.dumps({"at": f"2026-02-01T10:{i // 60:02d}:{i % 60:02d}",
-                                     "call_id": f"x{i}", "caller": f"+6591{i % 250:06d}",
+                                     "call_id": f"x{i}", "caller": f"+1202555{i % 250 + 200:04d}",
                                      "mode": "carried", "outgoing": False, "recordings": [],
                                      "note": "", "started": ""}) + "\n")
         ppl = _c.people()
         eq("everyone is a person, not just the newest 200 calls' people", len(ppl), 252)
-        ok("the quietest person is still there", "+6590000002" in ppl
-           and _c.for_person("+6590000002")[0]["call_id"] == "old")
-        ok("newest first", list(ppl)[0] == "+6590000001")
+        ok("the quietest person is still there", "+12025550102" in ppl
+           and _c.for_person("+12025550102")[0]["call_id"] == "old")
+        ok("newest first", list(ppl)[0] == "+12025550101")
         eq("since() is a range, not a scan", len(_c.since("2026-02-01T10:04:00")), 61)
-        sm = _c.summary({"+6590000002": "2026-01-01T09:00:00"})
+        sm = _c.summary({"+12025550102": "2026-01-01T09:00:00"})
         ok("the list is counted, everyone in it", len(sm) == 252
            and sum(v["calls"] for v in sm.values()) == 302)
         ok("unread counts incoming calls newer than what was seen",
-           sm["+6590000002"]["unread"] == 0 and sm["+6590000001"]["unread"] == 0
+           sm["+12025550102"]["unread"] == 0 and sm["+12025550101"]["unread"] == 0
            and sm[list(sm)[1]]["unread"] >= 1)
-        ok("a legacy direction word still merges", _c.person_of({"caller": "to +659"}) == "+659")
+        ok("a legacy direction word still merges", _c.person_of({"caller": "to +1202"}) == "+1202")
         # THE INDEX IS DERIVED: lose it and it comes back from the file.
         db.unlink()
         for extra in ("-wal", "-shm"):
@@ -473,8 +473,8 @@ def test_calls_index() -> None:
             f.write('{"at": "2026-03-01T10:00:00", "call_id": "half"')
         ok("half a line is not read", _c.get("half") is None)
         with log.open("a") as f:
-            f.write(', "caller": "+6590000009", "mode": "carried"}\n')
-        ok("and is, once it is whole", (_c.get("half") or {}).get("caller") == "+6590000009")
+            f.write(', "caller": "+12025550109", "mode": "carried"}\n')
+        ok("and is, once it is whole", (_c.get("half") or {}).get("caller") == "+12025550109")
     # THE HUB ASKS FOR ONE PERSON IN FULL, and the rest light.
     web = _site_src(pathlib.Path(__file__).parent.parent / "src" / "agentduet_desktop")
     ok("the hub reads its list from the index, one person in full",
@@ -547,15 +547,15 @@ def test_export_with_a_call() -> None:
     mine, other = "20261006T145604-cMINE", "20261006T150000-cOTHER"
     for st in (mine, other):
         (rec / f"{st}.wav").write_bytes(b"RIFF" + b"\0" * 100)
-        (rec / f"{st}.txt").write_text("Call: +6590000000\n\n[0:02] you: hello\n")
+        (rec / f"{st}.txt").write_text("Call: +12025550101\n\n[0:02] you: hello\n")
         for leg in ("caller", "callee"):
             (legs / f"{st}-{leg}.wav").write_bytes(b"RIFF" + b"\0" * 100)
             (legs / f"{st}-{leg}.start").write_text("0.0")
     with _m.patch.object(_c, "LOG", d / "calls.jsonl"), _m.patch.object(_c, "DB", d / "calls.db"), \
          _m.patch.object(_c.paths, "RUN", d), _m.patch.object(carry, "recordings", lambda: rec), \
          _m.patch.object(carry, "legs", lambda: legs):
-        _c.record("cMINE", "+6590000000", "carried", recordings=[f"{mine}.wav"])
-        _c.record("cOTHER", "+6590000001", "carried", recordings=[f"{other}.wav"])
+        _c.record("cMINE", "+12025550101", "carried", recordings=[f"{mine}.wav"])
+        _c.record("cOTHER", "+12025550102", "carried", recordings=[f"{other}.wav"])
         z = _z.ZipFile(_io.BytesIO(logbundle.bundle("cMINE")))
         names = set(z.namelist())
         ok("the call's recording and transcript go in", {f"call/{mine}.wav", f"call/{mine}.txt"} <= names, names)

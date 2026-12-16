@@ -2,8 +2,7 @@
 
 WHY A LINK AND NOT AN API. Google's calendar and Gmail APIs need an OAuth token with a
 sensitive scope (`calendar.events`, `gmail.send`), a verified app, and a consent screen. Our
-sign-in is FEDERATED — the app talks to wss-edge, wss-edge talks to dduet — so what this
-install holds is an AgentDuet token, not a Google one. There is no token here to call Google
+sign-in is FEDERATED — the app holds an AgentDuet token, not a Google one. There is no token here to call Google
 with. A link needs none: the owner is already signed in to Google IN THEIR BROWSER, so the
 page opens with their session and their account.
 
@@ -283,7 +282,7 @@ def vcard(name: str, number: str) -> str:
         lines += [f"N:{_vcard_text(family)};{_vcard_text(given)};;;",
                   f"FN:{_vcard_text(name)}"]
     else:
-        # NO NAME, not the number as one (Stanley, 2026-09-30): Contacts shows "No Name" and the
+        # NO NAME, not the number as one (2026-09-30): Contacts shows "No Name" and the
         # owner types it, rather than deleting a number from the name field first.
         lines += ["N:;;;;", "FN:"]
     lines += [f"TEL;TYPE=CELL:{_vcard_text(number)}", "END:VCARD"]

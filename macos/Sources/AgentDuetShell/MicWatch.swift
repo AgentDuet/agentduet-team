@@ -3,7 +3,7 @@ import CoreAudio
 import Foundation
 import IOKit
 
-/// Whether the owner could be heard right now, told to the daemon (Stanley, 2026-09-29).
+/// Whether the owner could be heard right now, told to the daemon (2026-09-29).
 ///
 /// "Answer calls here" is the owner's INTENT and stays as they set it. Whether a call may ring in
 /// the window is a separate, live question — and one only this process can answer, because the
