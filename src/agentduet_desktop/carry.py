@@ -494,8 +494,8 @@ async def handle(sm, noti) -> None:
         # SAY WHY, because the reasons are not equivalent and the event was discarded. The SDK
         # SYNTHESISES a terminated event when its own transport dies — `reason:
         # "transport_closed"` — so a network blip on our side is delivered here exactly like the
-        # far end hanging up, and we stop recording a call that is still in progress. Alex's
-        # calls stop at ~22s with both legs ending mid-speech at full volume, which is what that
+        # far end hanging up, and we stop recording a call that is still in progress. Those
+        # calls stopped at ~22s with both legs ending mid-speech at full volume, which is what that
         # looks like. Until this line the log could not tell the two apart.
         why = ""
         for attr in ("reason", "code", "type"):

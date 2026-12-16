@@ -394,7 +394,7 @@ def test_logs_can_be_exported() -> None:
     (run / "daemon.log").write_text(
         'GET /api/panel?t=Cm6ShSlph7nVJaPNwbAlbA HTTP/1.1\n'
         'connect with api_key=sk-live-123 and Authorization: Bearer eyJhbGciOi.x.y\n'
-        '{"refresh_token": "rt-abc"} call from +12025550101\n')
+        '{"refresh_token": "rt-abc"} call from +12025550102\n')
     (run / "permissions.json").write_text('{"documents": "granted"}')
     (run / "contacts.json").write_text('{"access": "allowed", "read": 3, "names": {"+1": "Mira"}}')
     (run / "owner_chat.json").write_text('{"secret": "chat"}')
@@ -407,7 +407,7 @@ def test_logs_can_be_exported() -> None:
        and "t=REDACTED" in log, log)
     ok("and anything else shaped like a secret", "sk-live-123" not in log and "eyJhbGciOi" not in log
        and "rt-abc" not in log, log)
-    ok("the numbers stay — they are what a diagnosis needs", "+12025550101" in log)
+    ok("the numbers stay — they are what a diagnosis needs", "+12025550102" in log)
     ok("the chat, the credentials and the recordings never go in",
        not any(n in names for n in ("owner_chat.json", ".env", "oauth.json")))
     access = z.read("contacts-access.json").decode()
@@ -431,9 +431,9 @@ def test_calls_index() -> None:
     log, db = d / "calls.jsonl", d / "calls.db"
     with _m.patch.object(_c, "LOG", log), _m.patch.object(_c, "DB", db), \
          _m.patch.object(_c.paths, "RUN", d):
-        _c.record("c1", "+12025550103", "carried", recordings=["a.wav"], outgoing=True)
+        _c.record("c1", "+12025550101", "carried", recordings=["a.wav"], outgoing=True)
         eq("a call is in the file and the index", (log.read_text().count("\n"), _c.get("c1")["caller"]),
-           (1, "+12025550103"))
+           (1, "+12025550101"))
         # AN OLDER BUILD appends to the file and knows nothing of the index.
         with log.open("a") as f:
             f.write(_json.dumps({"at": "2026-01-01T09:00:00", "call_id": "old", "caller": "+12025550102",
@@ -451,13 +451,13 @@ def test_calls_index() -> None:
         eq("everyone is a person, not just the newest 200 calls' people", len(ppl), 252)
         ok("the quietest person is still there", "+12025550102" in ppl
            and _c.for_person("+12025550102")[0]["call_id"] == "old")
-        ok("newest first", list(ppl)[0] == "+12025550103")
+        ok("newest first", list(ppl)[0] == "+12025550101")
         eq("since() is a range, not a scan", len(_c.since("2026-02-01T10:04:00")), 61)
         sm = _c.summary({"+12025550102": "2026-01-01T09:00:00"})
         ok("the list is counted, everyone in it", len(sm) == 252
            and sum(v["calls"] for v in sm.values()) == 302)
         ok("unread counts incoming calls newer than what was seen",
-           sm["+12025550102"]["unread"] == 0 and sm["+12025550103"]["unread"] == 0
+           sm["+12025550102"]["unread"] == 0 and sm["+12025550101"]["unread"] == 0
            and sm[list(sm)[1]]["unread"] >= 1)
         ok("a legacy direction word still merges", _c.person_of({"caller": "to +1202"}) == "+1202")
         # THE INDEX IS DERIVED: lose it and it comes back from the file.
@@ -555,7 +555,7 @@ def test_export_with_a_call() -> None:
          _m.patch.object(_c.paths, "RUN", d), _m.patch.object(carry, "recordings", lambda: rec), \
          _m.patch.object(carry, "legs", lambda: legs):
         _c.record("cMINE", "+12025550101", "carried", recordings=[f"{mine}.wav"])
-        _c.record("cOTHER", "+12025550103", "carried", recordings=[f"{other}.wav"])
+        _c.record("cOTHER", "+12025550102", "carried", recordings=[f"{other}.wav"])
         z = _z.ZipFile(_io.BytesIO(logbundle.bundle("cMINE")))
         names = set(z.namelist())
         ok("the call's recording and transcript go in", {f"call/{mine}.wav", f"call/{mine}.txt"} <= names, names)
